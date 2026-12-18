@@ -1,0 +1,151 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { summarize, read } from "../skills/bitpont-gmx-interest/scripts/read.mjs";
+import { inspect } from "../skills/bitpont-bridge-discovery/scripts/inspect.mjs";
+
+const skills = new URL("../skills/", import.meta.url);
+for (const name of readdirSync(skills)) {
+  test(name + " can be located and run without triggering a default request", () => {
+    const dir = new URL(name + "/", skills);
+    const markdown = readFileSync(new URL("SKILL.md", dir), "utf8").replaceAll("\r\n", "\n");
+    const header = markdown.split("---\n")[1];
+    assert.ok(header.includes("name: " + name + "\n"));
+    assert.match(header, /description: .+/);
+    const helper = markdown.match(/node (scripts\/[a-z]+\.mjs) --live/)[1];
+    const cli = spawnSync(process.execPath, [fileURLToPath(new URL(helper, dir))], { encoding: "utf8" });
+    assert.equal(cli.status, 1);
+    assert.match(cli.stderr, /Usage:/);
+    assert.equal(cli.stdout, "");
+  });
+}
+
+function marketSnapshot() {
+  const market = {
+    address: "0x" + "1".repeat(40), symbol: "ETH/USD", available: true,
+    longInterest: "1000000000000000000000000000000000001",
+    shortInterest: "1000000000000000000000000000000000000"
+  };
+  return {
+    resource: "gmx.markets", state: "available", observedAt: 1735689600000,
+    data: { network: "arbitrum", markets: [
+      market, { ...market, address: "0x" + "2".repeat(40), longInterest: "0" },
+      { available: false }
+    ] }
+  };
+}
+
+test("keyless GMX read keeps markets with the same symbol separate and subtracts exactly", async () => {
+  const result = await read(async (url, opts) => {
+    assert.equal(url, "https://www.bitpont.com/api/v1/read/gmx.markets");
+    assert.equal(opts.headers, undefined);
+    assert.equal(opts.method ?? "GET", "GET");
+    assert.equal(opts.redirect, "error");
+    return Response.json(marketSnapshot());
+  });
+  assert.equal(result.observedUTC, "2025-01-01T00:00:00.000Z");
+  assert.equal(result.network, "arbitrum");
+  assert.equal(result.unavailable, 1);
+  assert.equal(result.markets.length, 2);
+  assert.notEqual(result.markets[0].address, result.markets[1].address);
+  assert.equal(result.markets[0].longMinusShort, "1");
+  assert.equal(result.markets[1].longMinusShort, "-1000000000000000000000000000000000000");
+});
+
+for (const state of ["partial", "stale", "unavailable"]) {
+  test("withhold " + state + " market comparisons", () => {
+    assert.throws(() => summarize({ ...marketSnapshot(), state }), /Unusable GMX/);
+  });
+}
+
+test("refuse missing amounts, floats, negative raw values and malformed market identity", () => {
+  for (const change of [{ longInterest: null }, { shortInterest: 12.5 }, { longInterest: "-1" }, { address: "ETH" }]) {
+    const input = marketSnapshot();
+    Object.assign(input.data.markets[0], change);
+    assert.throws(() => summarize(input), /Invalid market/);
+  }
+});
+
+for (const run of [inspect, read]) {
+  test(run.name + " propagates Retry-After without retrying", async () => {
+    let calls = 0;
+    await assert.rejects(run(async () => {
+      calls++;
+      return new Response(null, { status: 429, headers: { "Retry-After": "42" } });
+    }), /Retry-After: 42/);
+    assert.equal(calls, 1);
+  });
+}
+
+const exact = "bitpont_bridgeQuote";
+const required = ["sourceChain", "from", "destinationChain", "to", "amount", "slippageBps"];
+
+function catalog({ names = ["bitpont_bridgeQuoteStatus", exact], patch = {}, wrongId = false } = {}) {
+  const messages = [];
+  const fetchImpl = async (url, opts) => {
+    assert.equal(url, "https://www.bitpont.com/api/v1/mcp");
+    assert.equal(opts.method, "POST");
+    assert.equal(opts.redirect, "error");
+    const message = JSON.parse(opts.body);
+    const { id, method, params } = message;
+    messages.push(message);
+    const response = (result, headers) => Response.json({ jsonrpc: "2.0", id, result }, { headers });
+    if (method === "initialize") {
+      return response({ protocolVersion: params.protocolVersion }, { "Mcp-Session-Id": "test-session" });
+    }
+    assert.equal(opts.headers["Mcp-Session-Id"], "test-session");
+    assert.equal(opts.headers["MCP-Protocol-Version"], "2025-11-25");
+    if (method === "notifications/initialized") {
+      assert.equal(id, undefined);
+      return new Response(null, { status: 202 });
+    }
+    if (method === "tools/list") {
+      return response({ tools: [{ name: "bitpont_searchTools" }, { name: "bitpont_getTool" }] });
+    }
+    assert.equal(method, "tools/call");
+    if (params.name === "bitpont_searchTools") {
+      assert.deepEqual(params.arguments, { query: "bridgeQuote" });
+      return response({ structuredContent: { tools: names.map(name => ({ name })) } });
+    }
+    assert.deepEqual(params, { name: "bitpont_getTool", arguments: { name: exact } });
+    if (wrongId) return Response.json({ jsonrpc: "2.0", id: 99, result: {} });
+    return response({ structuredContent: {
+      name: exact, publicAccess: true, scope: "quotes:read",
+      inputSchema: { required, oneOf: [{}, {}] }, ...patch
+    } });
+  };
+  return { messages, fetchImpl };
+}
+
+test("inspect the exact match, expose all fields and stop before a quote", async () => {
+  const { fetchImpl, messages } = catalog();
+  assert.deepEqual(await inspect(fetchImpl), {
+    name: exact, publicAccess: true, scope: "quotes:read", required, conditionalVariants: 2
+  });
+  assert.deepEqual(messages.map(m => m.method), [
+    "initialize", "notifications/initialized", "tools/list", "tools/call", "tools/call"
+  ]);
+  assert.deepEqual(messages.slice(-2).map(m => m.params.name), ["bitpont_searchTools", "bitpont_getTool"]);
+});
+
+test("a near-match cannot trigger a second tool call", async () => {
+  const { fetchImpl, messages } = catalog({ names: ["bitpont_bridgeQuoteStatus"] });
+  await assert.rejects(inspect(fetchImpl), /No exact/);
+  assert.equal(messages.length, 4);
+});
+
+test("report access changes without inferring the old permissions", async () => {
+  const { fetchImpl } = catalog({ patch: { publicAccess: false, scope: "different" } });
+  const result = await inspect(fetchImpl);
+  assert.equal(result.publicAccess, false);
+  assert.equal(result.scope, "different");
+});
+
+test("refuse mismatched response IDs, incomplete input contracts and missing permissions", async () => {
+  await assert.rejects(inspect(catalog({ wrongId: true }).fetchImpl), /Invalid or failed/);
+  for (const patch of [{ name: "other" }, { publicAccess: undefined }, { inputSchema: { required: ["from"] } }]) {
+    await assert.rejects(inspect(catalog({ patch }).fetchImpl), /Missing or changed/);
+  }
+});
