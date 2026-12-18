@@ -14,18 +14,19 @@ hermes plugins install "bitpont/agent-skills#plugins/bitpont"
 
 ## Read-only skills
 
-Two independent, read-only skills for agents that support `SKILL.md`. Both work without a wallet, account or API key. The helpers send fixed public requests. They accept no user data or destination URLs.
+Three skills for agents that support `SKILL.md`. All work without a wallet, account or API key. The Solana guide uses a public quote request. The two discovery helpers send fixed public requests.
 
 | Skill | Try asking |
 | --- | --- |
+| [SOL to USDC preview](skills/bitpont-solana-quote/SKILL.md) | Could 1 SOL meet a 57 USDC minimum at 0.5% slippage? Show the estimated output, fee and [pair review link](https://www.bitpont.com/swap/sol/usdc/). |
 | [GMX open interest](skills/bitpont-gmx-interest/SKILL.md) | Which Bitpont GMX markets have more long than short interest? Give the exact raw difference and time. |
 | [Bridge tool discovery](skills/bitpont-bridge-discovery/SKILL.md) | What inputs and access scope does the Bitpont MCP bridge quote tool require? Only inspect its schema. |
 
 ## Add a skill
 
-Review the selected directory in [skills](skills/). Copy the entire directory, including its `scripts` folder, to your client's skill directory. Keep the folder name unchanged. Reload the client's skills and try the corresponding prompt above.
+Review the selected directory in [skills](skills/). Copy the entire directory, including any `scripts` folder, to your client's skill directory. Keep the folder name unchanged. Reload the client's skills and try the corresponding prompt above.
 
-## Run the two skills without an agent
+## Test the skills and run the discovery helpers
 
 Use Node.js 24.2 or newer from the repository root. No package installation is required. The offline suite supplies synthetic responses, including an interest difference of one raw unit and a misleading near-match in the tool catalog.
 

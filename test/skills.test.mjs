@@ -14,6 +14,28 @@ for (const name of readdirSync(skills)) {
     const header = markdown.split("---\n")[1];
     assert.ok(header.includes("name: " + name + "\n"));
     assert.match(header, /description: .+/);
+    if (name === "bitpont-solana-quote") {
+      assert.deepEqual(readdirSync(dir), ["SKILL.md"]);
+      const commands = markdown.split("\n").filter(line => line.startsWith("curl "));
+      assert.equal(commands.length, 1);
+      const [command] = commands;
+      const payload = {
+        inputMint: "So11111111111111111111111111111111111111112",
+        outputMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        amount: "1000000000",
+        slippageBps: 50
+      };
+      assert.equal(command,
+        `curl -fsS --max-time 25 -H 'Content-Type: application/json' --data '${JSON.stringify(payload)}' 'https://www.bitpont.com/api/v1/agent/swap/solana/quote'`);
+      assert.equal(markdown.match(/^```sh$/gm)?.length, 1);
+      assert.ok(markdown.includes("(https://www.bitpont.com/swap/sol/usdc/)"));
+      const [, out, min] = markdown.match(/outAmount=(\d+)`, `minOut=(\d+)/) ?? [];
+      assert.ok(BigInt(min) <= BigInt(out));
+      assert.ok(BigInt(min) >= BigInt(out) * 9950n / 10000n);
+      const shortfall = 57000000n - BigInt(min);
+      assert.ok(markdown.includes(`0.${String(shortfall).padStart(6, "0")} USDC`));
+      return;
+    }
     const helper = markdown.match(/node (scripts\/[a-z]+\.mjs) --live/)[1];
     const cli = spawnSync(process.execPath, [fileURLToPath(new URL(helper, dir))], { encoding: "utf8" });
     assert.equal(cli.status, 1);
