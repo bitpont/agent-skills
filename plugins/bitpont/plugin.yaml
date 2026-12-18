@@ -1,0 +1,6 @@
+name: bitpont
+version: "0.2.0"
+description: Read-only SOL and USDC quotes on Solana with the quoted minimum, fee and a manual review link.
+requires_hermes: ">=0.23.0"
+provides_tools:
+  - bitpont_solana_quote

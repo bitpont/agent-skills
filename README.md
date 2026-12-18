@@ -1,4 +1,18 @@
-# Bitpont agent skills
+# Bitpont agent skills and Hermes plugin
+
+## Preview a swap in Hermes Agent
+
+[![Bitpont swap quotes for SOL and USDC](plugins/bitpont/docs/quotes.webp)](plugins/bitpont/README.md)
+
+Ask **“Quote 10 USDC to SOL with Bitpont. Show the minimum, fee and review link.”** The [Hermes plugin](plugins/bitpont/README.md) sends the token pair, trade size and slippage to Bitpont. It returns an estimate and a link to review a fresh quote. It cannot access a wallet or execute a trade.
+
+```sh
+hermes plugins install "bitpont/agent-skills#plugins/bitpont"
+```
+
+[Installation, permissions and examples](plugins/bitpont/README.md) · [Review SOL to USDC](https://www.bitpont.com/swap/sol/usdc/) · [Fees](https://www.bitpont.com/fees/)
+
+## Read-only skills
 
 Two independent, read-only skills for agents that support `SKILL.md`. Both work without a wallet, account or API key. The helpers send fixed public requests. They accept no user data or destination URLs.
 
@@ -11,7 +25,7 @@ Two independent, read-only skills for agents that support `SKILL.md`. Both work 
 
 Review the selected directory in [skills](skills/). Copy the entire directory, including its `scripts` folder, to your client's skill directory. Keep the folder name unchanged. Reload the client's skills and try the corresponding prompt above.
 
-## Run without an agent
+## Run the two skills without an agent
 
 Use Node.js 24.2 or newer from the repository root. No package installation is required. The offline suite supplies synthetic responses, including an interest difference of one raw unit and a misleading near-match in the tool catalog.
 
