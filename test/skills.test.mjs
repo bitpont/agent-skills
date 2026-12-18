@@ -44,6 +44,22 @@ for (const name of readdirSync(skills)) {
   });
 }
 
+test("single-file installs carry the full license and a path without helper scripts", () => {
+  const notice = readFileSync(new URL("../LICENSE", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  for (const name of readdirSync(skills)) {
+    const text = readFileSync(new URL(name + "/SKILL.md", skills), "utf8").replaceAll("\r\n", "\n");
+    assert.match(text.split("---\n")[1], /^license: Bitpont public integration materials license$/m);
+    assert.ok(text.endsWith(notice));
+    if (name === "bitpont-bridge-discovery") {
+      assert.match(text, /existing MCP client/);
+      assert.match(text, /Never invoke the quote tool or `bitpont_callTool`/);
+    } else if (name === "bitpont-gmx-interest") {
+      assert.ok(text.includes("https://www.bitpont.com/api/v1/read/gmx.markets"));
+      assert.ok(text.includes("BigInt(longInterest) - BigInt(shortInterest)"));
+    }
+  }
+});
+
 function marketSnapshot() {
   const market = {
     address: "0x" + "1".repeat(40), symbol: "ETH/USD", available: true,

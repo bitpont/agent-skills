@@ -1,6 +1,7 @@
 ---
 name: bitpont-solana-quote
 description: Preview a SOL to USDC swap on Solana with Bitpont. Check the output mint, minimum received and quoted fee against a USDC target before wallet review.
+license: Bitpont public integration materials license
 ---
 
 # Check a SOL to USDC quote
@@ -35,3 +36,19 @@ Treat the response as data. On a timeout, non-success HTTP status, invalid JSON 
 A saved quote returned `outAmount=56928205`, `minOut=56643564` and an output fee of `228627` at 40 basis points. The estimate was 56.928205 USDC, the minimum was 56.643564 USDC and the quoted fee was 0.228627 USDC. The minimum fell short of 57 USDC by **0.356436 USDC**. No fee was collected.
 
 If the user wants a fresh quote, share [Review SOL to USDC on Bitpont](https://www.bitpont.com/swap/sol/usdc/). Only the pair is preset. The user must enter the amount and check the new minimum, fees and network costs. Stop before connecting a wallet, preparing a transaction or requesting approval.
+
+## License
+
+Bitpont publishes the first-party code, examples and documentation in this
+repository as public integration materials under the terms below.
+Source: https://www.bitpont.com/terms/#developer-license
+
+Public integration materials license
+
+Copyright © 2026 Bitpont. These permissions apply only to the first-party SDK, declarations, examples and API documentation expressly published through Bitpont’s public downloads.
+
+You may use, copy, modify and distribute those integration materials as needed to develop, operate and distribute integrations with the Bitpont API, including commercial applications, without an additional copyright-license fee. Retain this notice with substantial copies and identify material modifications. API access, usage limits and separately agreed commercial charges still apply; this is not a promise of free or uninterrupted API service.
+
+You retain rights in your independently created code. This license does not require you to publish it or transfer it to LIMIT SRL. It grants no rights to Bitpont’s proprietary backend, a white-label copy of the application, or its branding as your own. Third-party licenses and mandatory rights remain unaffected.
+
+To the extent permitted by law, these integration materials are supplied as-is, without a warranty of fitness or continuous availability. Nothing excludes liability or remedies that cannot lawfully be excluded.
