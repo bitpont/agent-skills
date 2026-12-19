@@ -8,7 +8,9 @@ license: Bitpont public integration materials license
 
 For a default catalog summary, if `scripts/inspect.mjs` is present and Node.js 24.2 or newer is available, run `node scripts/inspect.mjs --live` from this skill directory to inspect the hosted default catalog. Report the helper result, flag any scope other than `quotes:read` and stop after inspection.
 
-If the helper or runtime is missing, or the user requests a specific connection or the full schema, use an existing MCP client instead. If no compatible client is available, report that limitation and stop. Never download a replacement script.
+If the helper or runtime is missing, or the user requests a specific connection or the full schema, use an existing MCP client. Use the connection the user selected. If no compatible connection is available, share the [Bitpont setup guide](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) and stop. Never download a replacement script.
+
+For manual setup, choose **Streamable HTTP** and enter `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled. This inspection needs no API key or wallet.
 
 1. On the [default MCP connection](https://www.bitpont.com/developers/agent-connections/), initialize and call `tools/list`. Look for `bitpont_searchTools` and `bitpont_getTool`. A focused or full catalog can differ. If it lists `bitpont_bridgeQuote` directly, read that entry's schema and state which metadata is absent.
 2. In the default catalog call `bitpont_searchTools` with `{"query":"bridgeQuote"}`. Inspect the names in `structuredContent.tools`. Require an exact `bitpont_bridgeQuote` match before calling `bitpont_getTool` with `{"name":"bitpont_bridgeQuote"}`. Stop on a missing match or failed tool result.

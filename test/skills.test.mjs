@@ -52,6 +52,10 @@ test("single-file installs carry the full license and a path without helper scri
     assert.ok(text.endsWith(notice));
     if (name === "bitpont-bridge-discovery") {
       assert.match(text, /existing MCP client/);
+      assert.ok(text.includes("https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/"));
+      assert.ok(text.includes("Streamable HTTP"));
+      assert.ok(text.includes("`https://www.bitpont.com/api/v1/mcp`"));
+      assert.match(text, /Keep tool approvals enabled/);
       assert.match(text, /Never invoke the quote tool or `bitpont_callTool`/);
     } else if (name === "bitpont-gmx-interest") {
       assert.ok(text.includes("https://www.bitpont.com/api/v1/read/gmx.markets"));
