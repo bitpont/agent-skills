@@ -42,19 +42,36 @@ hermes plugins install "bitpont/agent-skills#plugins/bitpont"
 
 ## Read-only skills
 
-Three standalone skills for agents that support `SKILL.md`. All work without a wallet, account or API key. The Solana guide uses a public quote request. The two discovery helpers send fixed public requests.
+Four standalone skills for agents that support `SKILL.md`. All work without a wallet, account or API key. The Solana guide uses a public quote request. The three discovery helpers send fixed public requests.
 
 | Skill | Try asking |
 | --- | --- |
 | [SOL to USDC preview](skills/bitpont-solana-quote/SKILL.md) | Could 1 SOL meet a 57 USDC minimum at 0.5% slippage? Show the estimated output, fee and [pair review link](https://www.bitpont.com/swap/sol/usdc/). |
 | [GMX open interest](skills/bitpont-gmx-interest/SKILL.md) | Which Bitpont GMX markets have more long than short interest? Give the exact raw difference and time. |
+| [Jupiter Lend vault](skills/bitpont-jupiter-vault/SKILL.md) | Verify the vault for SOL collateral and USDC debt on Solana. Return the two mints, decimal precision, vault address and [Bitpont market](https://www.bitpont.com/earn/solana/borrow/jupiter/1/) without connecting a wallet. |
 | [Bridge tool discovery](skills/bitpont-bridge-discovery/SKILL.md) | What inputs and access scope does the Bitpont MCP bridge quote tool require? Only inspect its schema. |
 
 [View the GMX API response](https://www.bitpont.com/api/v1/read/gmx.markets) · [Search bridge tools in your browser](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/#field-example)
 
 ## Add a skill
 
-Review the selected directory in [skills](skills/). Copy the entire directory, including any `scripts` folder, to your client's skill directory. Keep the folder name unchanged. Reload the client's skills and try the corresponding prompt above.
+Review the selected directory in [skills](skills/) first. If you already have the skill, reuse it. With the [skills CLI](https://github.com/vercel-labs/skills), list the available skills and install just the vault check in your current OpenCode project.
+
+```sh
+npx skills@1.11.0 add bitpont/agent-skills --list
+npx skills@1.11.0 add bitpont/agent-skills --skill bitpont-jupiter-vault --agent opencode --project
+```
+
+The local helper needs no MCP setup. To use the hosted server instead, run `opencode mcp list` first. If Bitpont is absent and you want to add it to your user configuration, OpenCode 1.19.6 supports the following commands.
+
+```sh
+opencode mcp add bitpont --url https://www.bitpont.com/api/v1/mcp
+opencode mcp list
+```
+
+Check for one connected Bitpont server. Keep tool approvals on and follow the [vault skill’s read-only instructions](skills/bitpont-jupiter-vault/SKILL.md). No credentials are required for this lookup. Stop if asked to sign in or approve a different operation.
+
+For a manual install, copy the entire directory, including any `scripts` folder, to your client's skill directory. Keep the folder name unchanged. Reload the client's skills and try the corresponding prompt above.
 
 ## Test the skills and run the discovery helpers
 
@@ -64,13 +81,14 @@ Use Node.js 24.2 or newer from the repository root. No package installation is r
 node --test
 ```
 
-To make live public reads, run either command.
+To make live public reads, choose one command.
 
 ```sh
 node skills/bitpont-gmx-interest/scripts/read.mjs --live
 node skills/bitpont-bridge-discovery/scripts/inspect.mjs --live
+node skills/bitpont-jupiter-vault/scripts/check.mjs --live
 ```
 
-The first helper returns raw integer strings, observation time and market addresses. The second uses the hosted [MCP catalog](https://www.bitpont.com/developers/agent-connections/) to look up metadata and stops before requesting a quote. Both helpers exit on errors without retrying.
+The first helper returns raw integer strings, observation time and market addresses. The second uses the hosted [MCP catalog](https://www.bitpont.com/developers/agent-connections/) to look up metadata and stops before requesting a quote. The third checks the Solana vault address and both token identities before linking to the market. All three stop on errors without retrying.
 
 [First contribution](CONTRIBUTING.md#a-first-contribution) · [License](LICENSE) · [Security](SECURITY.md)
