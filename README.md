@@ -1,6 +1,8 @@
 # Bitpont agent skills and plugins
 
-Use [Bitpont.com](https://www.bitpont.com/help/ai-agents/) to check a swap estimate, read GMX markets or inspect bridge tools. For an agent with remote MCP support, [connect to the hosted server](https://www.bitpont.com/developers/agent-connections/) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled.
+[Connect to hosted Bitpont MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) to check a swap estimate, read GMX markets or inspect bridge tools. Choose **Streamable HTTP** and enter `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled.
+
+[Run a public lookup](https://www.bitpont.com/help/ai-agents/#agent-try) or [compare SOL to USDC on Bitpont](https://www.bitpont.com/swap/sol/usdc/) without installing a plugin. If your client already has a Bitpont connection, reuse it.
 
 ## Check a token in Claude Code, Codex CLI, GitHub Copilot CLI or Qwen Code
 
@@ -89,6 +91,6 @@ node skills/bitpont-bridge-discovery/scripts/inspect.mjs --live
 node skills/bitpont-jupiter-vault/scripts/check.mjs --live
 ```
 
-The first helper returns raw integer strings, observation time and market addresses. The second uses the hosted [MCP catalog](https://www.bitpont.com/developers/agent-connections/) to look up metadata and stops before requesting a quote. The third checks the Solana vault address and both token identities before linking to the market. All three stop on errors without retrying.
+The first helper returns raw integer strings, observation time and market addresses. The second uses the hosted [MCP catalog](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) to look up metadata and stops before requesting a quote. The third checks the Solana vault address and both token identities before linking to the market. All three stop on errors without retrying.
 
 [First contribution](CONTRIBUTING.md#a-first-contribution) · [License](LICENSE) · [Security](SECURITY.md)

@@ -12,7 +12,7 @@ If the helper or runtime is missing, or the user requests a specific connection 
 
 For manual setup, choose **Streamable HTTP** and enter `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled. This inspection needs no API key or wallet.
 
-1. On the [default MCP connection](https://www.bitpont.com/developers/agent-connections/), initialize and call `tools/list`. Look for `bitpont_searchTools` and `bitpont_getTool`. A focused or full catalog can differ. If it lists `bitpont_bridgeQuote` directly, read that entry's schema and state which metadata is absent.
+1. On the [default MCP connection](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/), initialize and call `tools/list`. Look for `bitpont_searchTools` and `bitpont_getTool`. A focused or full catalog can differ. If it lists `bitpont_bridgeQuote` directly, read that entry's schema and state which metadata is absent.
 2. In the default catalog call `bitpont_searchTools` with `{"query":"bridgeQuote"}`. Inspect the names in `structuredContent.tools`. Require an exact `bitpont_bridgeQuote` match before calling `bitpont_getTool` with `{"name":"bitpont_bridgeQuote"}`. Stop on a missing match or failed tool result.
 3. Report the exact name, `scope`, `publicAccess` and `inputSchema.required`. Flag a scope differing from `quotes:read`. Explain that `oneOf` variants may impose more restrictions, including chain-specific amounts. Use the actual schema before describing individual variants.
 4. Stop after inspection. Public access says nothing about a specific route or wallet authorization. Never invoke the quote tool or `bitpont_callTool` for this task.
