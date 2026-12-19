@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bitpont-networks",
+  "version": "1.0.0",
+  "description": "Compare token addresses, native assets and decimal precision on a named network using Bitpont’s hosted MCP server.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Bitpont Networks",
+        "shortDescription": "Look up token identifiers and precision by network.",
+        "longDescription": "Compare token addresses, native assets and decimal precision on a named network using Bitpont’s hosted MCP server.",
+        "developerName": "Bitpont",
+        "websiteURL": "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/",
+        "defaultPrompt": [
+          "Show all exact USDC entries on Arc. Separate the native asset from contracts and report any partial coverage."
+        ],
+        "privacyPolicyURL": "https://www.bitpont.com/privacy/",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      }
+    }
+  }
+}
