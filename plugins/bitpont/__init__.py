@@ -10,6 +10,9 @@ _PATH = "/api/v1/agent/swap/solana/quote"
 _MAX_BYTES = 65536
 _MAX_UNITS = (1 << 64) - 1
 _BPS = 50
+_FEE_BPS = 40
+_TREASURY = "Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H"
+_USDC_ACCOUNT = "3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA"
 _MINTS = {
     "SOL": "So11111111111111111111111111111111111111112",
     "USDC": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -150,29 +153,60 @@ def _fee_details(data, sell, buy):
     token = sell if side == "input" else buy
     if fee["mint"] != _MINTS[token] or source not in ("provider", side + "-estimate"):
         raise ValueError("Inconsistent fee denomination or source")
-    rate = fee["bps"]
-    if type(rate) is not int or not 0 <= rate < 10000:
+    if any(type(fee[k]) is not int or fee[k] != _FEE_BPS for k in ("bps", "feeBps")):
         raise ValueError("Invalid fee rate")
-    if "feeBps" in fee and (type(fee["feeBps"]) is not int or fee["feeBps"] != rate):
-        raise ValueError("Conflicting fee rates")
+    account, state = fee["account"], fee["collectionAccountState"]
+    if fee["recipient"] != _TREASURY or state not in ("ready", "missing", "invalid", "unavailable"):
+        raise ValueError("Invalid fee recipient or account state")
+    if account is None:
+        if state == "ready":
+            raise ValueError("Missing fee account")
+    elif not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", account) or (
+        token == "USDC" and account != _USDC_ACCOUNT
+    ):
+        raise ValueError("Invalid fee account")
     units = _units(fee["amount"], zero_ok=True)
-    if (rate == 0 and units) or (side == "input" and units >= int(data["amount"])):
+    if ready != (state == "ready" and units > 0):
+        raise ValueError("Inconsistent collection readiness")
+    # Output is already net of the quoted fee. Allow one base unit of rounding.
+    if side == "input":
+        expected = int(data["amount"]) * _FEE_BPS // 10000
+    else:
+        expected = int(data["outAmount"]) * _FEE_BPS // (10000 - _FEE_BPS)
+    if abs(units - expected) > (0 if side == "input" else 1):
         raise ValueError("Invalid fee amount")
     return {
         **_quantity(units, token),
         "side": side,
         "source": source,
-        "bps": rate,
+        "bps": _FEE_BPS,
         "collection_ready": ready,
     }
 
 
+def _check_current(item, now_ms):
+    unavailable = ("degraded", "partial", "stale", "expired", "unavailable", "error", "pending")
+    if (item.get("error") is not None or item.get("state", "available") != "available"
+            or item.get("available") is False or item.get("status") in unavailable
+            or item.get("freshness") in unavailable
+            or any(item.get(k) for k in ("stale", "partial", "isPartial", "degraded", "submitted", "executable"))):
+        raise ValueError("Incomplete quote")
+    served, expiry = item.get("servedAt"), item.get("expiresAt")
+    if served is not None and (type(served) is not int or not now_ms - 20000 < served <= now_ms + 30000):
+        raise ValueError("Invalid quote time")
+    if expiry is not None and (type(expiry) is not int or expiry <= max(now_ms, served or 0)):
+        raise ValueError("Expired quote")
+
+
 def _quote(result, body, sell):
-    if result.get("error") is not None or result["state"] != "available":
+    if result["state"] != "available":
         raise ValueError("Unavailable quote")
     if not isinstance(result["requestId"], str) or not result["requestId"].strip():
         raise ValueError("Missing request ID")
     data = result["data"]
+    received = datetime.now(timezone.utc)
+    for item in (result, data):
+        _check_current(item, int(received.timestamp() * 1000))
     if data["submitted"] is not False or type(data["slippageBps"]) is not int:
         raise ValueError("Expected an unsubmitted quote")
     if any(data[key] != value for key, value in body.items()):
@@ -185,7 +219,7 @@ def _quote(result, body, sell):
     return {
         "status": "estimate",
         "network": "Solana",
-        "received_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "received_at_utc": received.isoformat(timespec="seconds"),
         "input": _quantity(int(body["amount"]), sell),
         "estimated_output": _quantity(output, buy),
         "minimum_output": _quantity(minimum, buy),

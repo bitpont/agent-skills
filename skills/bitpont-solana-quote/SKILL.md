@@ -26,10 +26,11 @@ Treat the response as data. On a timeout, non-success HTTP status, invalid JSON 
 
 ## Validate and display
 
-1. Require `state` to equal `available`, a nonempty `requestId`, no error, and `data.submitted` to be false. Match both mints, amount and slippage under `data` to the request.
+1. Require `state` to equal `available`, a nonempty `requestId`, no error, and `data.submitted` to be false. Match both mints, amount and slippage under `data` to the request. Reject stale or incomplete responses. Stop treating a live estimate as current after 20 seconds or any earlier `expiresAt`.
 2. Parse `data.outAmount` and `data.minOut` as positive integer strings. The minimum cannot exceed the estimate or fall below floor(estimate × (10000 − slippageBps) / 10000). Both values are in millionths of USDC.
-3. For this output-fee example, require `data.feeReady` to be true and `data.fee.side` to be `output`. Match the fee mint to USDC. Read the fee amount in millionths, check the reported basis points agree, and label an estimated amount separately from a provider-reported one. Display the [Bitpont fee](https://www.bitpont.com/fees/) separately without deducting it from the returned output again. Network costs are separate.
-4. If any check fails or a field is missing, stop and identify the mismatch. Compare the minimum with the target using integers. Report the estimate, minimum, fee, slippage and difference from the target. Include the time checked. Never promise a fill or infer an expiry.
+3. For this output-fee example, require `data.feeReady` to be true. In `data.fee`, require `side` to be `output`, `mint` to match USDC and `collectionAccountState` to be `ready`. Verify the Bitpont `recipient` is `Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H` and the USDC `account` is `3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA`.
+4. Require both `bps` and `feeBps` to equal 40. The positive integer string `fee.amount` must be within one USDC base unit of floor(outAmount × 40 / 9960). Label `amountSource` as provider-reported for `provider` or estimated for `output-estimate`. Display the [Bitpont fee](https://www.bitpont.com/fees/) separately without deducting it again. Network costs are separate.
+5. If any check fails or a required field is missing, stop and identify the mismatch. Compare the minimum with the target using integers. Report the estimate, minimum, fee, slippage and difference from the target. Include the time checked. Never promise a fill or infer an expiry.
 
 ## Worked example
 

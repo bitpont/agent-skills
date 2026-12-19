@@ -3,6 +3,7 @@
 import json
 import unittest
 from email.message import Message
+from time import time_ns
 from unittest.mock import Mock, patch
 
 import __init__ as plugin
@@ -32,6 +33,9 @@ def sample(reverse=False):
                 "amountSource": "input-estimate" if reverse else "provider",
                 "mint": USDC,
                 "side": "input" if reverse else "output",
+                "recipient": "Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H",
+                "account": "3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA",
+                "collectionAccountState": "ready",
             },
             "feeReady": True,
         },
@@ -111,6 +115,7 @@ class QuoteTest(unittest.TestCase):
     def test_reverse_preserves_lamports_and_estimated_input_fee(self):
         env = sample(True)
         env["data"]["feeReady"] = False
+        env["data"]["fee"].update(collectionAccountState="unavailable", account=None)
         result = self.invoke(Reply(env), {"sell": "USDC", "amount": "10.000000"})
         self.assertEqual(result["input"]["token"], "USDC")
         self.assertEqual(result["estimated_output"]["amount"], "0.200000001")
@@ -180,13 +185,54 @@ class QuoteTest(unittest.TestCase):
         env["data"]["fee"]["amount"] = "10000000"
         self.assertIn("error", self.invoke(Reply(env), {"sell": "USDC", "amount": "10"}))
 
+    def test_reject_unverified_fee_terms_without_a_review_link(self):
+        for change in (
+            {"bps": 39, "feeBps": 39}, {"bps": 0, "feeBps": 0, "amount": "0"},
+            {"recipient": SOL}, {"account": SOL}, {"account": None},
+            {"collectionAccountState": "missing"}, {"amount": "0"}, {"amount": "200805"},
+        ):
+            with self.subTest(change=change):
+                env = sample()
+                env["data"]["fee"].update(change)
+                self.assertEqual(set(self.invoke(Reply(env))), {"error"})
+        for key in ("feeBps", "recipient", "account", "collectionAccountState"):
+            with self.subTest(missing=key):
+                env = sample()
+                del env["data"]["fee"][key]
+                self.assertEqual(set(self.invoke(Reply(env))), {"error"})
+
+    def test_allow_one_unit_rounding_only_on_output_fees(self):
+        for amount in ("200802", "200804"):
+            env = sample()
+            env["data"]["fee"]["amount"] = amount
+            self.assertEqual(self.invoke(Reply(env))["quoted_fee"]["base_units"], amount)
+        env = sample(True)
+        env["data"]["fee"]["amount"] = "40001"
+        self.assertIn("error", self.invoke(Reply(env), {"sell": "USDC", "amount": "10"}))
+
+    def test_reject_stale_or_incomplete_quotes_even_when_marked_available(self):
+        for key, value in (("stale", True), ("partial", True), ("freshness", "stale"),
+                           ("status", "expired"), ("expiresAt", 1), ("servedAt", 1)):
+            for nested in (True, False):
+                with self.subTest(nested=nested, key=key):
+                    env = sample()
+                    (env["data"] if nested else env)[key] = value
+                    self.assertEqual(set(self.invoke(Reply(env))), {"error"})
+
+    def test_accept_fresh_quote_with_explicit_deadline(self):
+        now = time_ns() // 1_000_000
+        env = sample()
+        env["servedAt"] = now - 1000
+        env["data"]["expiresAt"] = now + 10000
+        self.assertEqual(self.invoke(Reply(env))["status"], "estimate")
+
     def test_service_text_and_injected_link_do_not_reach_agent(self):
         env = sample()
         env["data"]["review_url"] = "https://untrusted.invalid"
-        env["data"]["fee"]["recipient"] = "private"
+        env["data"]["message"] = "private"
         result = self.invoke(Reply(env))
         self.assertEqual(result["status"], "estimate")
-        for value in ("untrusted", "redacted-id", "private", "hidden"):
+        for value in ("untrusted", "redacted-id", "private", "hidden", env["data"]["fee"]["recipient"]):
             self.assertNotIn(value, json.dumps(result))
 
     def test_invalid_json_and_wrong_content_type(self):
