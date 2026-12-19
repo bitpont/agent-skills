@@ -34,6 +34,20 @@ copilot plugin install bitpont-networks@bitpont
 copilot plugin list
 ```
 
+### Qwen Code
+
+Run `qwen mcp list` first. If Bitpont is absent, install just the Networks plugin from GitHub. Review the skill and the hosted server URL when prompted.
+
+```sh
+qwen extensions install bitpont/agent-skills:bitpont-networks
+qwen extensions list
+qwen mcp list
+```
+
+Check for the `token-identity` skill and a connected `bitpont` server at `https://www.bitpont.com/api/v1/mcp`. To remove this extension and its MCP configuration, run `qwen extensions uninstall bitpont-networks`. These commands were tested with Qwen Code 0.30.6.
+
+### After installation
+
 Start a new session and check that the plugin is enabled. Keep tool approval prompts on. The lookup sends the selected network and token search to Bitpont. The hosted server also exposes tools outside this skill through its dispatcher. Approve only the metadata requests described in the skill.
 
 ## Try a lookup
