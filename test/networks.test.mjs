@@ -35,6 +35,24 @@ test("only the hosted server is configured, without headers, commands or skipped
   assert.ok(get(skill + "SKILL.md").includes(endpoint));
 });
 
+test("Antigravity installs one hosted server alongside the token skill", () => {
+  const agy = json(plugin + ".antigravity-plugin/plugin.json");
+  const portable = json(plugin + "plugin.json");
+  assert.equal(agy.name, portable.name);
+  assert.equal(agy.version, portable.version);
+  assert.equal(agy.author.url, "https://www.bitpont.com/");
+  assert.equal(agy.homepage, "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/");
+  assert.equal(agy.logo, "assets/icon.png");
+  const logo = readFileSync(new URL(plugin + agy.logo, root));
+  assert.equal(logo.readUInt32BE(16), logo.readUInt32BE(20));
+  assert.ok(logo.readUInt32BE(16) >= 128);
+  assert.ok(agy.suggestedPrompts.length > 0 && agy.suggestedPrompts.length <= 3);
+  assert.deepEqual(json(plugin + "mcp_config.json"), {
+    mcpServers: { bitpont: { serverUrl: endpoint } }
+  });
+  assert.match(get(skill + "SKILL.md"), /^---\r?\nname: token-identity\r?\n/);
+});
+
 test("dispatcher examples request only the two discovery tools", () => {
   const text = get(skill + "SKILL.md");
   assert.equal(text.split("---\n")[1].split("\n")[0], "name: token-identity");

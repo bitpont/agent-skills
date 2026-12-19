@@ -6,7 +6,7 @@ Use [Bitpont.com](https://www.bitpont.com/help/ai-agents/) to check a swap estim
 
 [Bitpont Networks](plugins/bitpont-networks/README.md) connects your client to the hosted MCP server and adds a token lookup skill. Try asking **“Which USDC entries on Arc use six decimals? Show the native balance separately and flag missing coverage.”**
 
-[Try the public Arc API](https://www.bitpont.com/api/v1/read/bridge.tokens?chainId=evm:5042&q=USDC) · [20 network examples](plugins/bitpont-networks/skills/token-identity/networks.md) · [Install for Codex CLI, Copilot CLI or Qwen Code](plugins/bitpont-networks/README.md#install)
+[Try the public Arc API](https://www.bitpont.com/api/v1/read/bridge.tokens?chainId=evm:5042&q=USDC) · [20 network examples](plugins/bitpont-networks/skills/token-identity/networks.md) · [Install for Antigravity, OpenClaw, Claude Code, Codex CLI, Copilot CLI or Qwen Code](plugins/bitpont-networks/README.md#install)
 
 In Claude Code 2.1.275 or later, use the following command inside Claude Code. If Bitpont MCP is already connected, use the [lookup instructions](plugins/bitpont-networks/skills/token-identity/SKILL.md) with that connection instead.
 

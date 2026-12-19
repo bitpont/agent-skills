@@ -8,6 +8,34 @@ Check a token’s network, native status and decimal precision before building a
 
 Choose one client. If you have already connected `https://www.bitpont.com/api/v1/mcp`, keep that connection and use the [skill instructions](skills/token-identity/SKILL.md) directly. Skip the marketplace command if the Bitpont marketplace is already configured.
 
+### Antigravity CLI
+
+Run `agy plugin list` and `agy mcp list` first. If you already have this plugin or a Bitpont connection, reuse it. Otherwise review the [plugin](https://github.com/bitpont/agent-skills/blob/main/plugins/bitpont-networks/.antigravity-plugin/plugin.json), [MCP configuration](mcp_config.json) and [skill](skills/token-identity/SKILL.md), then install from the Bitpont repository.
+
+```sh
+agy plugin install https://github.com/bitpont/agent-skills/tree/main/plugins/bitpont-networks
+agy plugin list --json
+```
+
+Look for one enabled `bitpont-networks` plugin containing `token-identity` and one `bitpont` MCP server. Antigravity CLI 1.6.1 lists the bundled server under the plugin. If the skill appears alone, check the plugin version and source before adding any other connection. In the app, review the tools with `/mcp`. To remove the plugin, run `agy plugin uninstall bitpont-networks`.
+
+### OpenClaw
+
+Check `openclaw plugins list` and `openclaw mcp list` for an existing setup first. If absent, inspect the [marketplace entry](https://github.com/bitpont/agent-skills/blob/main/.claude-plugin/marketplace.json) and [plugin manifest](https://github.com/bitpont/agent-skills/blob/main/plugins/bitpont-networks/.claude-plugin/plugin.json). This install uses Bitpont’s GitHub repository. OpenClaw asks you to review the external source and the skill and server it provides.
+
+```sh
+openclaw plugins marketplace list bitpont/agent-skills
+openclaw plugins install bitpont-networks --marketplace bitpont/agent-skills
+openclaw plugins inspect bitpont-networks --json
+openclaw skills info token-identity --json
+```
+
+Check for an enabled plugin with one MCP server called `bitpont` and an eligible skill. Start a fresh session after the Gateway loads the plugin. OpenClaw 2026.12.16 can leave plugin servers out of `openclaw mcp list`. Check the plugin before creating another server.
+
+> Look up USDC on Mantle using Bitpont Networks. Which symbol matches exactly? Report the address, decimals, freshness and any missing coverage. Stop before requesting a quote.
+
+Compare the result with [Bitpont’s public API](https://www.bitpont.com/api/v1/read/bridge.tokens?chainId=evm:5000&q=USDC) and [Mantle bridge page](https://www.bitpont.com/bridge/networks/evm-5000/). The 19 December 2026 test returned both USDC and axlUSDC. Only USDC matched exactly. Coverage was partial and the observation time was unknown.
+
 ### Claude Code
 
 Run in a terminal.

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "bitpont-networks",
+  "displayName": "Bitpont Networks",
+  "version": "1.0.0",
+  "description": "Check token addresses and decimals on a named network with Bitpont MCP. Separate native balances from contracts and flag missing coverage.",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Check USDC on Mantle. Which result matches exactly? Flag partial coverage and show the Bitpont network page.",
+    "Which USDC entries on Arc are native balances? Keep them separate from token contracts.",
+    "Find ETH to HypUSDC on Eclipse. Show the mints, decimals and Bitpont market link without requesting a quote."
+  ],
+  "author": {
+    "name": "Bitpont",
+    "url": "https://www.bitpont.com/"
+  },
+  "homepage": "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/",
+  "repository": "https://github.com/bitpont/agent-skills",
+  "keywords": [
+    "bitpont",
+    "token",
+    "network",
+    "mcp"
+  ]
+}
