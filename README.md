@@ -14,6 +14,18 @@ In Claude Code 2.1.275 or later, use the following command inside Claude Code. I
 /plugin install bitpont-networks --marketplace bitpont/agent-skills
 ```
 
+## Compare swap and bridge amount units in goose
+
+A wallet that sends 1.25 tokens with six decimals uses different strings for the two quote APIs. The [goose recipe](recipes/quote-units.json) reads the live schemas for `bitpont_swapNetworkQuote` and `bitpont_bridgeQuote` through [Bitpont MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/). It exposes only `bitpont_getTool` from Bitpont. It does not request a quote or need a wallet.
+
+With [goose CLI](https://goose-docs.ai/docs/guides/recipes/recipe-reference/) and a model configured, review the file and run this command from the repository root. The recipe includes its own connection. Skip adding a separate extension.
+
+```sh
+goose run --recipe recipes/quote-units.json --no-session
+```
+
+Check the output against the current schemas. The [direct swap](https://www.bitpont.com/developers/swap-networks/) uses `"1.25"` in token units. The [bridge](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/#field-example) uses `"1250000"` in integer base units. Always confirm source token precision and chain-specific requirements before building a request.
+
 ## Preview a swap in Hermes Agent
 
 [![Bitpont swap quotes for SOL and USDC](plugins/bitpont/docs/quotes.webp)](plugins/bitpont/README.md)
