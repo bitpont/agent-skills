@@ -14,6 +14,17 @@ for (const name of readdirSync(skills)) {
     const header = markdown.split("---\n")[1];
     assert.ok(header.includes("name: " + name + "\n"));
     assert.match(header, /description: .+/);
+    if (name === "bitpont-swap-direction") {
+      assert.deepEqual(readdirSync(dir), ["SKILL.md"]);
+      assert.ok(markdown.includes("https://www.bitpont.com/api/v1/agent/discovery/swap-pairs?network=aptos"));
+      for (const term of ["direction=from", "direction=to", "from.address", "to.address",
+                          "three pages per direction", "data.nextPage", "agent.swapPairBrowser",
+                          "Do not call `bitpont_callTool`", "Stop before quotes"]) {
+        assert.ok(markdown.includes(term), term);
+      }
+      assert.doesNotMatch(markdown, /^```|^curl |^node /m);
+      return;
+    }
     if (name === "bitpont-solana-quote") {
       assert.deepEqual(readdirSync(dir), ["SKILL.md"]);
       const commands = markdown.split("\n").filter(line => line.startsWith("curl "));
