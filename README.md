@@ -4,6 +4,29 @@
 
 [Run a public lookup](https://www.bitpont.com/help/ai-agents/#agent-try) or [compare SOL to USDC on Bitpont](https://www.bitpont.com/swap/sol/usdc/) without installing a plugin. If your client already has a Bitpont connection, reuse it.
 
+## Download one skill
+
+Start with [bridge discovery](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-bridge-discovery.zip) to inspect a schema without requesting a quote. Each ZIP contains one skill folder with Markdown instructions and a license. The token skill also includes the network reference. The ZIPs omit executable helpers and do not install an MCP connection.
+
+| Skill and source | Download | What it uses |
+| --- | --- | --- |
+| [Bridge tool discovery](skills/bitpont-bridge-discovery/SKILL.md) | [Bridge ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-bridge-discovery.zip) | Search and inspect the hosted quote schema. |
+| [Swap direction](skills/bitpont-swap-direction/SKILL.md) | [Pair ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-swap-direction.zip) | Read the [public pair directory](https://www.bitpont.com/api/v1/agent/discovery/swap-pairs?network=aptos). Compare both token IDs in each direction. |
+| [Token identity](plugins/bitpont-networks/skills/token-identity/SKILL.md) | [Token ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/token-identity.zip) | Check native balances, token contracts and decimals using an existing MCP connection or the public examples. |
+| [Jupiter Lend vault](skills/bitpont-jupiter-vault/SKILL.md) | [Earn ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-jupiter-vault.zip) | Match collateral and debt mints to the [Solana vault](https://www.bitpont.com/earn/solana/borrow/jupiter/1/). |
+| [GMX open interest](skills/bitpont-gmx-interest/SKILL.md) | [Perps ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-gmx-interest.zip) | Compare exact long and short amounts from the [Arbitrum snapshot](https://www.bitpont.com/api/v1/read/gmx.markets). |
+| [Solana quote preview](skills/bitpont-solana-quote/SKILL.md) | [Quote ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-solana-quote.zip) | Includes a curl example. A live estimate sends the pair, amount and tolerance by POST. Check current [fees](https://www.bitpont.com/fees/) before relying on a saved example. |
+
+Review the files before installing. Use just one copy per skill. A client may send prompts and results to its model provider. A live lookup also sends the selected fields to Bitpont. Keep credentials and wallet details out of these examples.
+
+- **Claude** supports [custom skill ZIPs](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) where enabled. For [Claude Code](https://code.claude.com/docs/en/skills), extract the selected folder under `.claude/skills/` in a trusted project.
+- **[Codex](https://developers.openai.com/codex/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) and [Cursor or Grok Build Agents Window](https://docs.grok.com/build/agents-window/skills)** can read the extracted project folder under `.agents/skills/`. For Grok Build terminal use `.grok/skills/`. Check for a path like `.agents/skills/bitpont-swap-direction/SKILL.md`.
+- **[ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)** offers skill uploads on eligible accounts. Check your workspace's file support and review requirements. Use the [ChatGPT guide](https://www.bitpont.com/ai/chatgpt/) for the connection itself.
+
+[Download client settings](https://raw.githubusercontent.com/bitpont/integrations/b518ebcc1a94f710f051a5c7ddef3742e95eb21d/examples/agent-connections/Bitpont-Agent-Connections.zip) · [All 13 API products](https://github.com/bitpont/integrations/tree/main/examples/agent-connections#product-guides) · [SDK and agent starter kit](https://www.bitpont.com/developers/sdk/)
+
+Six templates select only search and schema inspection. The Cursor, Claude Code and Grok Build templates require separate permission checks. For skills that need market data, use the public GET where available. If you choose MCP dispatch, review the exact operation and arguments every time. Never allow the general dispatcher unattended.
+
 ## Get finance guidance from hosted MCP
 
 [Connect to Bitpont](https://www.bitpont.com/help/ai-agents/#hosted-finance) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp` without a product filter. After initialization, use `prompts/list`. Choose an exact name and call `prompts/get` with empty arguments for field guidance.
@@ -61,10 +84,11 @@ hermes plugins install "bitpont/agent-skills#plugins/bitpont"
 
 ## Read-only skills
 
-These four skills use Bitpont’s hosted services for current data. No wallet, account or API key is needed. The Solana guide uses a public quote request. The three discovery helpers send fixed public requests.
+These five skills use Bitpont’s hosted services for current data. No wallet, account or API key is needed. The Solana guide uses a public quote request. The three discovery helpers send fixed public requests.
 
 | Skill | Try asking |
 | --- | --- |
+| [Swap direction](skills/bitpont-swap-direction/SKILL.md) | Does the first Aptos pair appear in both directions? Check the two identifiers and flag any unsearched pages. |
 | [SOL to USDC preview](skills/bitpont-solana-quote/SKILL.md) | Could 1 SOL meet a 57 USDC minimum at 0.5% slippage? Show the estimated output, fee and [pair review link](https://www.bitpont.com/swap/sol/usdc/). |
 | [GMX open interest](skills/bitpont-gmx-interest/SKILL.md) | Which Bitpont GMX markets have more long than short interest? Give the exact raw difference and time. |
 | [Jupiter Lend vault](skills/bitpont-jupiter-vault/SKILL.md) | Verify the vault for SOL collateral and USDC debt on Solana. Return the two mints, decimal precision, vault address and [Bitpont market](https://www.bitpont.com/earn/solana/borrow/jupiter/1/) without connecting a wallet. |
@@ -96,7 +120,7 @@ For a manual install, copy the entire directory, including any `scripts` folder,
 
 ## Test the skills and run the discovery helpers
 
-Use Node.js 24.2 or newer from the repository root. No package installation is required. The offline suite supplies synthetic responses, including an interest difference of one raw unit and a misleading near-match in the tool catalog.
+Use Node.js 24.2 or newer and Python 3.10+ from the repository root. The download checks use Python’s standard ZIP library. To refresh the six archives after editing a skill, run `python3 -I -B downloads/package_skills.py --write` before testing. The offline suite supplies synthetic responses, including an interest difference of one raw unit and a misleading near-match in the tool catalog.
 
 ```sh
 node --test
