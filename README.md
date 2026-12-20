@@ -72,6 +72,8 @@ These four skills use Bitpont’s hosted services for current data. No wallet, a
 
 [View the GMX API response](https://www.bitpont.com/api/v1/read/gmx.markets) · [Search bridge tools in your browser](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/#field-example)
 
+**Check the Jupiter vault on Bitpont.com.** Find vault `1` in the [Jupiter Lend API response](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults) and match the vault address, SOL collateral and USDC debt with the [borrow market](https://www.bitpont.com/earn/solana/borrow/jupiter/1/). In hosted MCP, inspect `bitpont_read_jupiter_lending_vaults` first. The public read needs no wallet. [Browse other Solana Earn products](https://www.bitpont.com/earn/solana/) separately.
+
 ## Add a skill
 
 Review the selected directory in [skills](skills/) first. If you already have the skill, reuse it. With the [skills CLI](https://github.com/vercel-labs/skills), list the available skills and install just the vault check in your current OpenCode project.
