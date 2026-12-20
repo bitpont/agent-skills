@@ -4,10 +4,18 @@ const address = "nMzVs8GiXMVUENEwkev7JZfDcCENmz18ScheeVRdnb1";
 const collateral = { symbol: "SOL", mint: "So11111111111111111111111111111111111111112", decimals: 9 };
 const debt = { symbol: "USDC", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6 };
 
+function incomplete(item) {
+  const unavailable = ["stale", "partial", "degraded", "unavailable", "pending", "error", "expired"];
+  return item.error != null || item.available === false ||
+    item.stale || item.partial || item.isPartial || item.degraded || item.expired ||
+    unavailable.includes(item.state) || unavailable.includes(item.status) ||
+    unavailable.includes(item.freshness);
+}
+
 function matches(assets, expected) {
   if (!Array.isArray(assets) || assets.length !== 1) return false;
   const asset = assets[0];
-  return asset?.identityResolved === true && asset.symbol === expected.symbol &&
+  return asset?.identityResolved === true && !incomplete(asset) && asset.symbol === expected.symbol &&
     asset.mint === expected.mint && asset.decimals === expected.decimals;
 }
 
@@ -16,14 +24,14 @@ export function verify(snapshot) {
   if (snapshot?.resource !== "jupiter-lending.vaults" || snapshot.state !== "available" ||
       snapshot.freshness !== "observed" || snapshot.pagination !== null ||
       data?.network !== "mainnet-beta" || data.provider !== "jupiter-lend" ||
-      data.stale === true || !Array.isArray(data.vaults) ||
+      incomplete(snapshot) || incomplete(data) || !Array.isArray(data.vaults) ||
       !Number.isSafeInteger(snapshot.observedAt) || snapshot.observedAt < 1e12 ||
       snapshot.observedAt >= 1e13) {
     throw new Error("Expected an observed Solana vault catalog");
   }
   const candidates = data.vaults.filter(row => row?.id === 1 || row?.vaultAddress === address);
   const [vault] = candidates;
-  if (candidates.length !== 1 || vault.id !== 1 || vault.vaultAddress !== address ||
+  if (candidates.length !== 1 || incomplete(vault) || vault.id !== 1 || vault.vaultAddress !== address ||
       vault.type !== 1 || vault.registeredMarket !== true || vault.identityResolved !== true ||
       vault.smartCol !== false || vault.smartDebt !== false ||
       vault.collateral !== "SOL" || vault.debt !== "USDC" ||
@@ -44,7 +52,7 @@ export async function read(fetchImpl = fetch) {
   if (response.status === 429) {
     throw new Error("Rate limited. Retry-After: " + (response.headers.get("Retry-After") ?? "unspecified"));
   }
-  if (!response.ok) throw new Error("HTTP " + response.status);
+  if (response.status !== 200) throw new Error("HTTP " + response.status);
   return verify(await response.json());
 }
 

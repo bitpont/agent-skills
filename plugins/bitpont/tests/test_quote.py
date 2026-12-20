@@ -1,8 +1,10 @@
 """Exercise the registered tool without a network or an installed Hermes."""
 
+import io
 import json
 import unittest
 from email.message import Message
+from http.client import HTTPResponse
 from time import time_ns
 from unittest.mock import Mock, patch
 
@@ -201,6 +203,20 @@ class QuoteTest(unittest.TestCase):
                 del env["data"]["fee"][key]
                 self.assertEqual(set(self.invoke(Reply(env))), {"error"})
 
+    def test_sol_fee_requires_the_wrapped_sol_treasury_account_in_both_directions(self):
+        for reverse, side, amount, args in (
+            (False, "input", "4000000", ARGS),
+            (True, "output", "803212", {"sell": "USDC", "amount": "10"}),
+        ):
+            with self.subTest(side=side):
+                env = sample(reverse)
+                fee = env["data"]["fee"]
+                fee.update(side=side, amount=amount, mint=SOL, amountSource="provider")
+                # A well-formed USDC account is still wrong for a fee in SOL.
+                self.assertEqual(set(self.invoke(Reply(env), args)), {"error"})
+                fee["account"] = "B3HiHN6tDz2frTVYCn29fcS8n1qV1jmR3Q27PPhvqrzh"
+                self.assertTrue(self.invoke(Reply(env), args)["quoted_fee"]["collection_ready"])
+
     def test_allow_one_unit_rounding_only_on_output_fees(self):
         for amount in ("200802", "200804"):
             env = sample()
@@ -212,7 +228,7 @@ class QuoteTest(unittest.TestCase):
 
     def test_reject_stale_or_incomplete_quotes_even_when_marked_available(self):
         for key, value in (("stale", True), ("partial", True), ("freshness", "stale"),
-                           ("status", "expired"), ("expiresAt", 1), ("servedAt", 1)):
+                           ("status", "expired"), ("expired", True), ("expiresAt", 1), ("servedAt", 1)):
             for nested in (True, False):
                 with self.subTest(nested=nested, key=key):
                     env = sample()
@@ -235,6 +251,25 @@ class QuoteTest(unittest.TestCase):
         for value in ("untrusted", "redacted-id", "private", "hidden", env["data"]["fee"]["recipient"]):
             self.assertNotIn(value, json.dumps(result))
 
+    def test_parseable_quote_must_fill_the_declared_http_body(self):
+        body = json.dumps(sample()).encode()
+        for missing in (0, 12):
+            with self.subTest(missing=missing):
+                self.conn.reset_mock()
+                headers = ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                           f"Content-Length: {len(body) + missing}\r\n\r\n")
+                sock = Mock()
+                sock.makefile.return_value = io.BytesIO(headers.encode() + body)
+                response = HTTPResponse(sock)
+                response.begin()
+                result = self.invoke(response)
+                if missing:
+                    self.assertEqual(set(result), {"error"})
+                else:
+                    self.assertEqual(result["status"], "estimate")
+                self.conn.request.assert_called_once()
+                self.conn.close.assert_called_once()
+
     def test_invalid_json_and_wrong_content_type(self):
         data = json.dumps(sample()).encode()
         for reply in (
@@ -245,6 +280,7 @@ class QuoteTest(unittest.TestCase):
             self.assertEqual(set(self.invoke(reply)), {"error"})
 
     def test_no_retry_or_redirect(self):
+        self.assertEqual(set(self.invoke(Reply(sample(), status=206))), {"error"})
         for status in (301, 307, 400, 429, 502):
             with self.subTest(status=status):
                 self.conn.reset_mock()

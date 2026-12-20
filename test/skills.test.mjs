@@ -26,7 +26,8 @@ for (const name of readdirSync(skills)) {
         slippageBps: 50
       };
       assert.equal(command,
-        `curl -fsS --max-time 25 -H 'Content-Type: application/json' --data '${JSON.stringify(payload)}' 'https://www.bitpont.com/api/v1/agent/swap/solana/quote'`);
+        `curl -fsS --max-time 25 -w '%{stderr}HTTP %{http_code}\\n' -H 'Content-Type: application/json' --data '${JSON.stringify(payload)}' 'https://www.bitpont.com/api/v1/agent/swap/solana/quote'`);
+      assert.match(markdown, /require `HTTP 200`/i);
       assert.equal(markdown.match(/^```sh$/gm)?.length, 1);
       assert.ok(markdown.includes("(https://www.bitpont.com/swap/sol/usdc/)"));
       const [, out, min] = markdown.match(/outAmount=(\d+)`, `minOut=(\d+)/) ?? [];
@@ -87,6 +88,10 @@ test("reject contradictory availability signals before comparing GMX rows", () =
     const input = marketSnapshot();
     assert.throws(() => summarize({ ...input, ...patch }), /Unusable GMX/);
     assert.throws(() => summarize({ ...input, data: { ...input.data, ...patch } }), /Unusable GMX/);
+    if (patch.available !== false) {
+      Object.assign(input.data.markets[0], patch);
+      assert.throws(() => summarize(input), /Unusable GMX/);
+    }
   }
   const input = { ...marketSnapshot(), freshness: "observed", error: null };
   assert.equal(summarize(input).markets[0].longMinusShort, "1");
@@ -103,6 +108,10 @@ test("hosted finance prompt example uses an exact name and no private arguments"
   for (const name of ["check_funding", "payment_readiness", "compare_costs", "transaction_recovery"]) {
     assert.ok(section.includes("| `bitpont_" + name + "` |"));
   }
+});
+
+test("reject HTTP 206 even with a valid GMX snapshot", async () => {
+  await assert.rejects(read(async () => Response.json(marketSnapshot(), { status: 206 })), /HTTP 206/);
 });
 
 test("keyless GMX read keeps markets with the same symbol separate and subtracts exactly", async () => {
@@ -196,6 +205,16 @@ test("inspect the exact match, expose all fields and stop before a quote", async
     "initialize", "notifications/initialized", "tools/list", "tools/call", "tools/call"
   ]);
   assert.deepEqual(messages.slice(-2).map(m => m.params.name), ["bitpont_searchTools", "bitpont_getTool"]);
+});
+
+test("stop discovery on a partial catalog even when the expected tools are present", async () => {
+  const { fetchImpl, messages } = catalog();
+  await assert.rejects(inspect(async (url, opts) => {
+    const response = await fetchImpl(url, opts);
+    if (messages.at(-1).method !== "tools/list") return response;
+    return Response.json(await response.json(), { status: 206 });
+  }), /HTTP 206/);
+  assert.equal(messages.length, 3);
 });
 
 test("a near-match cannot trigger a second tool call", async () => {

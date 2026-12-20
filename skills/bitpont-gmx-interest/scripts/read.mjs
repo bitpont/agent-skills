@@ -22,6 +22,7 @@ export function summarize(snapshot) {
       unavailable++;
       continue;
     }
+    if (incomplete(market)) throw new Error("Unusable GMX snapshot. Incomplete market data.");
     const { address, symbol, longInterest, shortInterest } = market;
     if (typeof address !== "string" || !/^0x[0-9a-f]{40}$/i.test(address) ||
         typeof symbol !== "string" || !symbol ||
@@ -46,7 +47,7 @@ export async function read(fetchImpl = fetch) {
   if (response.status === 429) {
     throw new Error("Rate limited. Retry-After: " + (response.headers.get("Retry-After") ?? "unspecified"));
   }
-  if (!response.ok) throw new Error("HTTP " + response.status);
+  if (response.status !== 200) throw new Error("HTTP " + response.status);
   return summarize(await response.json());
 }
 

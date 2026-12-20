@@ -12,7 +12,9 @@ Use Bitpont’s hosted vault catalog for current lookups. Treat a supplied snaps
 - With Node.js 24.2+ and the local helper available, run `node scripts/check.mjs --live` from this skill’s directory. It makes one [public GET](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults).
 - Without either tool, inspect the public GET response directly. Do not retry on errors. Respect any rate-limit delay.
 
-For raw responses, require an available, observed, unpaginated snapshot from `jupiter-lend` on `mainnet-beta`. Match one registered, identity-resolved ordinary vault with ID 1 and address `nMzVs8GiXMVUENEwkev7JZfDcCENmz18ScheeVRdnb1`. Reject duplicates, any mismatch and token baskets. Require exactly one resolved asset per side with the following fields.
+For direct GETs, require HTTP 200. Reject 206 Partial Content even if the body contains valid JSON.
+
+For raw responses, require an available, observed, unpaginated snapshot from `jupiter-lend` on `mainnet-beta`. Stop if the snapshot, its data, the matched vault or its assets report errors or stale, partial, degraded or expired data. Match one registered, identity-resolved ordinary vault with ID 1 and address `nMzVs8GiXMVUENEwkev7JZfDcCENmz18ScheeVRdnb1`. Reject duplicates, any mismatch and token baskets. Require exactly one resolved asset per side with the following fields.
 
 | Role | Symbol | Mint | Decimals |
 | --- | --- | --- | --- |

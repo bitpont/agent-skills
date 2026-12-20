@@ -33,6 +33,17 @@ test("rejects incomplete data and ambiguous, reversed or changed identities", ()
   for (const change of [
     s => { s.state = "partial"; },
     s => { s.freshness = "stale"; },
+    s => { s.error = {}; },
+    s => { s.status = "degraded"; },
+    s => { s.isPartial = true; },
+    s => { s.data.stale = true; },
+    s => { s.data.state = "partial"; },
+    s => { s.data.freshness = "expired"; },
+    s => { s.data.available = false; },
+    (s, v) => { v.status = "stale"; },
+    (s, v) => { v.degraded = true; },
+    (s, v) => { v.collateralAssets[0].partial = true; },
+    (s, v) => { v.debtAssets[0].expired = true; },
     s => { s.data.network = "devnet"; },
     s => { s.observedAt = null; },
     s => { s.pagination = { next: "2" }; },
@@ -51,6 +62,10 @@ test("rejects incomplete data and ambiguous, reversed or changed identities", ()
     change(s, s.data.vaults[0]);
     assert.throws(() => verify(s));
   }
+});
+
+test("withhold the market link on HTTP 206 even with a valid catalog", async () => {
+  await assert.rejects(read(async () => Response.json(snapshot(), { status: 206 })), /HTTP 206/);
 });
 
 test("sends one fixed request without credentials and stops on rate limiting", async () => {

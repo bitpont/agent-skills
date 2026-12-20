@@ -16,8 +16,8 @@ export async function inspect(fetchImpl = fetch) {
     if (response.status === 429) {
       throw new Error("Rate limited. Retry-After: " + (response.headers.get("Retry-After") ?? "unspecified"));
     }
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    if (id === undefined) return;
+    if (id === undefined && [200, 202, 204].includes(response.status)) return;
+    if (response.status !== 200) throw new Error("HTTP " + response.status);
     if (method === "initialize" && response.headers.has("Mcp-Session-Id")) {
       headers["Mcp-Session-Id"] = response.headers.get("Mcp-Session-Id");
     }

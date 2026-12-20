@@ -12,7 +12,10 @@ _MAX_UNITS = (1 << 64) - 1
 _BPS = 50
 _FEE_BPS = 40
 _TREASURY = "Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H"
-_USDC_ACCOUNT = "3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA"
+_FEE_ACCOUNTS = {
+    "SOL": "B3HiHN6tDz2frTVYCn29fcS8n1qV1jmR3Q27PPhvqrzh",
+    "USDC": "3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA",
+}
 _MINTS = {
     "SOL": "So11111111111111111111111111111111111111112",
     "USDC": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -124,6 +127,10 @@ def _fetch(body):
             data = response.read(_MAX_BYTES + 1)
             if len(data) > _MAX_BYTES:
                 raise ValueError("Oversized response")
+            # A bounded HTTPResponse.read() can return early without raising IncompleteRead.
+            remaining = getattr(response, "length", None)
+            if remaining:
+                raise http.client.IncompleteRead(data, remaining)
             return json.loads(
                 data.decode("utf-8"),
                 object_pairs_hook=_unique_fields,
@@ -161,9 +168,7 @@ def _fee_details(data, sell, buy):
     if account is None:
         if state == "ready":
             raise ValueError("Missing fee account")
-    elif not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", account) or (
-        token == "USDC" and account != _USDC_ACCOUNT
-    ):
+    elif account != _FEE_ACCOUNTS[token]:
         raise ValueError("Invalid fee account")
     units = _units(fee["amount"], zero_ok=True)
     if ready != (state == "ready" and units > 0):
@@ -189,7 +194,7 @@ def _check_current(item, now_ms):
     if (item.get("error") is not None or item.get("state", "available") != "available"
             or item.get("available") is False or item.get("status") in unavailable
             or item.get("freshness") in unavailable
-            or any(item.get(k) for k in ("stale", "partial", "isPartial", "degraded", "submitted", "executable"))):
+            or any(item.get(k) for k in ("stale", "partial", "isPartial", "degraded", "expired", "submitted", "executable"))):
         raise ValueError("Incomplete quote")
     served, expiry = item.get("servedAt"), item.get("expiresAt")
     if served is not None and (type(served) is not int or not now_ms - 20000 < served <= now_ms + 30000):

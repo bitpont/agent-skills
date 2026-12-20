@@ -39,7 +39,7 @@ For example, the synthetic reverse-pair fixture in [the tests](tests/test_quote.
 
 The tool preserves exact decimal and base-unit strings. The fee can be provider-reported or estimated. Its `side`, `source` and `collection_ready` fields describe the quote. Display the fee separately without subtracting it again. A preview collects no fee. Bitpont can earn a [fee](https://www.bitpont.com/fees/) if you later complete a swap.
 
-The plugin checks the 40 bps rate, amount, fee token and treasury recipient. It also checks the USDC collection account when supplied. If `collection_ready` is false, treat the amount as a preview only. The plugin rejects stale or expired responses and applies a 20-second review window to the API's `servedAt` time when supplied.
+The plugin checks the 40 bps rate, amount, fee token and treasury recipient. When a collection account is supplied, it must match the treasury’s associated token account for the fee mint (wrapped SOL or USDC). If `collection_ready` is false, treat the amount as a preview only. The plugin rejects stale or expired responses and applies a 20-second review window to the API's `servedAt` time when supplied.
 
 **The link only selects the pair.** Re-enter the amount on Bitpont. Check a fresh quote, slippage, minimum, fees and network costs before any wallet approval. The page can show different terms. `received_at_utc` records when this plugin received the estimate on your device. It gives no expiry guarantee.
 
