@@ -79,6 +79,32 @@ function marketSnapshot() {
   };
 }
 
+test("reject contradictory availability signals before comparing GMX rows", () => {
+  for (const patch of [
+    { freshness: "stale" }, { status: "degraded" }, { available: false }, { error: {} },
+    { partial: true }, { isPartial: true }, { stale: true }, { expired: true }, { state: "partial" }
+  ]) {
+    const input = marketSnapshot();
+    assert.throws(() => summarize({ ...input, ...patch }), /Unusable GMX/);
+    assert.throws(() => summarize({ ...input, data: { ...input.data, ...patch } }), /Unusable GMX/);
+  }
+  const input = { ...marketSnapshot(), freshness: "observed", error: null };
+  assert.equal(summarize(input).markets[0].longMinusShort, "1");
+});
+
+test("hosted finance prompt example uses an exact name and no private arguments", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const section = readme.split("## Get finance guidance from hosted MCP\n")[1].split("\n## ")[0];
+  const example = JSON.parse(section.split("```json\n")[1].split("\n```")[0]);
+  assert.deepEqual(example, {
+    method: "prompts/get", params: { name: "bitpont_check_funding", arguments: {} }
+  });
+  assert.match(section, /prompts\/list/);
+  for (const name of ["check_funding", "payment_readiness", "compare_costs", "transaction_recovery"]) {
+    assert.ok(section.includes("| `bitpont_" + name + "` |"));
+  }
+});
+
 test("keyless GMX read keeps markets with the same symbol separate and subtracts exactly", async () => {
   const result = await read(async (url, opts) => {
     assert.equal(url, "https://www.bitpont.com/api/v1/read/gmx.markets");

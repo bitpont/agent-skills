@@ -1,11 +1,19 @@
+function incomplete(item) {
+  const unavailable = ["stale", "partial", "degraded", "unavailable", "pending", "error", "expired"];
+  return item.error != null || item.available === false ||
+    item.stale || item.partial || item.isPartial || item.degraded || item.expired ||
+    unavailable.includes(item.state) || unavailable.includes(item.status) ||
+    unavailable.includes(item.freshness);
+}
+
 // Compare in integer space. Returning decimal strings keeps the result JSON-safe.
 export function summarize(snapshot) {
   const { resource, state, observedAt, data } = snapshot;
   if (resource !== "gmx.markets" || state !== "available" ||
       !Number.isSafeInteger(observedAt) || observedAt < 1 ||
       typeof data?.network !== "string" || !data.network ||
-      !Array.isArray(data.markets)) {
-    throw new Error("Unusable GMX snapshot. State: " + state);
+      !Array.isArray(data.markets) || incomplete(snapshot) || incomplete(data)) {
+    throw new Error("Unusable GMX snapshot. Check availability, freshness and coverage.");
   }
   const markets = [];
   let unavailable = 0;

@@ -4,6 +4,23 @@
 
 [Run a public lookup](https://www.bitpont.com/help/ai-agents/#agent-try) or [compare SOL to USDC on Bitpont](https://www.bitpont.com/swap/sol/usdc/) without installing a plugin. If your client already has a Bitpont connection, reuse it.
 
+## Get finance guidance from hosted MCP
+
+[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/#hosted-finance) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp` without a product filter. After initialization, use `prompts/list`. Choose an exact name and call `prompts/get` with empty arguments for field guidance.
+
+```json
+{"method":"prompts/get","params":{"name":"bitpont_check_funding","arguments":{}}}
+```
+
+| Prompt | What to check |
+| --- | --- |
+| `bitpont_check_funding` | Match native USDC to the receiving network and contract or mint. Verify recipient acceptance separately. |
+| `bitpont_payment_readiness` | Check spendable USDC, native gas, reserves, unsettled obligations and fees. |
+| `bitpont_compare_costs` | Compare minimum proceeds and excluded costs for comparable Ethereum, Base or Arbitrum quotes. Count each fee once. |
+| `bitpont_transaction_recovery` | Reconcile an existing attempt against its original execution record before considering a retry. |
+
+These prompts return instructions. They cannot verify a payment, authorize a trade or retry an execution. Keep credentials, signatures and private records out of prompt arguments.
+
 ## Check a token in Claude Code, Codex CLI, GitHub Copilot CLI or Qwen Code
 
 [Bitpont Networks](plugins/bitpont-networks/README.md) connects your client to the hosted MCP server and adds a token lookup skill. Try asking **“Which USDC entries on Arc use six decimals? Show the native balance separately and flag missing coverage.”**
@@ -44,7 +61,7 @@ hermes plugins install "bitpont/agent-skills#plugins/bitpont"
 
 ## Read-only skills
 
-Four standalone skills for agents that support `SKILL.md`. All work without a wallet, account or API key. The Solana guide uses a public quote request. The three discovery helpers send fixed public requests.
+These four skills use Bitpont’s hosted services for current data. No wallet, account or API key is needed. The Solana guide uses a public quote request. The three discovery helpers send fixed public requests.
 
 | Skill | Try asking |
 | --- | --- |
@@ -64,7 +81,7 @@ npx skills@1.11.0 add bitpont/agent-skills --list
 npx skills@1.11.0 add bitpont/agent-skills --skill bitpont-jupiter-vault --agent opencode --project
 ```
 
-The local helper needs no MCP setup. To use the hosted server instead, run `opencode mcp list` first. If Bitpont is absent and you want to add it to your user configuration, OpenCode 1.19.6 supports the following commands.
+Start with the hosted Bitpont MCP server. Run `opencode mcp list` first. If Bitpont is absent and you want to add it to your user configuration, OpenCode 1.19.6 supports the following commands.
 
 ```sh
 opencode mcp add bitpont --url https://www.bitpont.com/api/v1/mcp

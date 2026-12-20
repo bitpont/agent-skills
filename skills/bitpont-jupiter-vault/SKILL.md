@@ -6,10 +6,10 @@ license: Bitpont public integration materials license
 
 # Check the SOL collateral and USDC debt vault
 
-Use a supplied snapshot offline first. For a requested live lookup, choose one of the following methods once. Never send a wallet address or a requested amount.
+Use Bitpont’s hosted vault catalog for current lookups. Treat a supplied snapshot as historical evidence only. Choose one live method once. Never send a wallet address or a requested amount.
 
-- With Node.js 24.2+ and the local helper available, run `node scripts/check.mjs --live` from this skill’s directory. It makes one [public GET](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults).
 - With an [existing MCP client](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/), use Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled. Inspect `bitpont_getTool` with `{"name":"bitpont_read_jupiter_lending_vaults"}`. Proceed only for that exact name and resource `jupiter-lending.vaults` with method `GET`, scope `discovery:read`, public access, a read-only hint and a false destructive hint. Approve only `bitpont_callTool` with `{"name":"bitpont_read_jupiter_lending_vaults","arguments":{}}`. The dispatcher also supports other actions.
+- With Node.js 24.2+ and the local helper available, run `node scripts/check.mjs --live` from this skill’s directory. It makes one [public GET](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults).
 - Without either tool, inspect the public GET response directly. Do not retry on errors. Respect any rate-limit delay.
 
 For raw responses, require an available, observed, unpaginated snapshot from `jupiter-lend` on `mainnet-beta`. Match one registered, identity-resolved ordinary vault with ID 1 and address `nMzVs8GiXMVUENEwkev7JZfDcCENmz18ScheeVRdnb1`. Reject duplicates, any mismatch and token baskets. Require exactly one resolved asset per side with the following fields.

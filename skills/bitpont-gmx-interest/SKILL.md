@@ -6,14 +6,14 @@ license: Bitpont public integration materials license
 
 # Compare raw GMX open interest
 
-Use a supplied JSON snapshot offline unless the user asks for an update. For a live read, choose one method.
+Use Bitpont’s hosted GMX endpoint for current data. Analyze a supplied snapshot only for a historical review and label it with its observation time. For a live read, choose one method.
 
 - If `scripts/read.mjs` is present and Node.js 24.2 or newer is available, run `node scripts/read.mjs --live` from this skill directory.
-- If the helper or runtime is missing, use an existing HTTP client for one [public GET](https://www.bitpont.com/api/v1/read/gmx.markets). Send no credentials, refuse redirects and stop after 15 seconds. On a timeout, non-success status or invalid JSON, stop and report the failure. If no client is available, ask for a saved snapshot. Never download a replacement script.
+- If the helper or runtime is missing, use an existing HTTP client for one [public GET](https://www.bitpont.com/api/v1/read/gmx.markets). Send no credentials, refuse redirects and stop after 15 seconds. On a timeout, non-success status or invalid JSON, stop and report the failure. If no client is available, report that a current comparison is unavailable. Never download a replacement script.
 
 For the direct response or saved snapshot, apply these checks.
 
-- Check `resource` equals `gmx.markets`, the snapshot has `state` equal to `available` and each included row has `available` equal to true. Treat missing values as unavailable. If a stale or partial response arrives, report that state and withhold a current comparison.
+- Check `resource` equals `gmx.markets`, the snapshot has `state` equal to `available` and each included row has `available` equal to true. Treat missing values as unavailable. Check the response and `data` for errors, stale or partial markers. Withhold the comparison if either layer reports incomplete data.
 - Require `observedAt` to be a positive, safe integer in epoch milliseconds that converts to a valid UTC time. Report that time. If the user set a freshness limit, compare this observation with the current time. A cached response can be older than the request.
 - Require a nonempty `data.network` and an array of `data.markets`. Count rows without `available: true` as unavailable. For each remaining row, require a nonempty symbol and an address of `0x` followed by 40 hexadecimal digits. Keep markets with the same symbol separate by network and address.
 - Require `longInterest` and `shortInterest` to be strings of decimal digits only. Preserve both strings. Compute `longMinusShort` as `BigInt(longInterest) - BigInt(shortInterest)` or the equivalent exact integer subtraction. Return the signed result as a decimal string. If validation or exact arithmetic is unavailable, withhold the comparison. A positive result means long interest is larger. Label the difference as raw units. Never infer USD, leverage or a trading signal from this difference.
