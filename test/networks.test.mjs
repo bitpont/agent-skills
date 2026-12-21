@@ -8,7 +8,7 @@ const plugin = "plugins/" + slug + "/";
 const skill = plugin + "skills/token-identity/";
 const get = path => readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n");
 const json = path => JSON.parse(get(path));
-const endpoint = "https://www.bitpont.com/api/v1/mcp";
+const quickstart = "https://www.bitpont.com/developers/quickstart/";
 
 test("both marketplace formats resolve the same network plugin once", () => {
   const sources = [json(".claude-plugin/marketplace.json"), json(".agents/plugins/marketplace.json")];
@@ -27,42 +27,44 @@ test("both marketplace formats resolve the same network plugin once", () => {
   assert.deepEqual(readdirSync(new URL(plugin + "skills/", root)), ["token-identity"]);
 });
 
-test("only the hosted server is configured, without headers, commands or skipped approvals", () => {
-  const portable = json(plugin + "mcp.json");
-  const claude = json(plugin + ".claude-plugin/plugin.json");
-  assert.deepEqual(portable.mcpServers, { bitpont: { type: "streamable-http", url: endpoint } });
-  assert.deepEqual(claude.mcpServers, { bitpont: { type: "http", url: endpoint } });
-  assert.ok(get(skill + "SKILL.md").includes(endpoint));
+test("token discovery does not register a dispatcher in any supported client", () => {
+  const files = readdirSync(new URL(plugin, root), { recursive: true });
+  for (const file of files) {
+    assert.doesNotMatch(file, /(^|[\\/])\.?mcp(_config)?\.json$/i);
+    if (!file.endsWith(".json")) continue;
+    const manifest = JSON.stringify(json(plugin + file));
+    assert.doesNotMatch(manifest, /"mcpServers"|\/api\/v1\/mcp/i);
+  }
+  assert.equal(json(plugin + "plugin.json").extensions["com.openai"].interface.websiteURL, quickstart);
+  assert.equal(json(plugin + ".claude-plugin/plugin.json").homepage, quickstart);
 });
 
-test("Antigravity installs one hosted server alongside the token skill", () => {
+test("Antigravity preserves the token skill and its marketplace metadata", () => {
   const agy = json(plugin + ".antigravity-plugin/plugin.json");
   const portable = json(plugin + "plugin.json");
   assert.equal(agy.name, portable.name);
   assert.equal(agy.version, portable.version);
   assert.equal(agy.author.url, "https://www.bitpont.com/");
-  assert.equal(agy.homepage, "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/");
+  assert.equal(agy.homepage, quickstart);
   assert.equal(agy.logo, "assets/icon.png");
   const logo = readFileSync(new URL(plugin + agy.logo, root));
   assert.equal(logo.readUInt32BE(16), logo.readUInt32BE(20));
   assert.ok(logo.readUInt32BE(16) >= 128);
   assert.ok(agy.suggestedPrompts.length > 0 && agy.suggestedPrompts.length <= 3);
-  assert.deepEqual(json(plugin + "mcp_config.json"), {
-    mcpServers: { bitpont: { serverUrl: endpoint } }
-  });
   assert.match(get(skill + "SKILL.md"), /^---\r?\nname: token-identity\r?\n/);
 });
 
-test("dispatcher examples request only the two discovery tools", () => {
+test("standalone instructions use only public token and pair reads", () => {
   const text = get(skill + "SKILL.md");
-  assert.equal(text.split("---\n")[1].split("\n")[0], "name: token-identity");
-  const calls = [...text.matchAll(/```json\n(.*?)\n```/gs)].map(m => JSON.parse(m[1]));
-  assert.deepEqual(calls, [
-    { name: "bitpont_read_bridge_tokens", arguments: { chainId: "evm:5042", q: "USDC" } },
-    { name: "bitpont_spotPairSearch", arguments: { network: "eclipse", from: "ETH", to: "HypUSDC", limit: 3 } }
+  assert.doesNotMatch(text, /bitpont_callTool|bitpont_getTool|\/api\/v1\/mcp|\bPOST\b/);
+  const links = [...text.matchAll(/\]\((https?:[^)]+)\)/g)].map(m => m[1]);
+  assert.deepEqual(links, [
+    "https://www.bitpont.com/api/v1/read/bridge.tokens?chainId=evm:5042&q=USDC",
+    "https://www.bitpont.com/api/v1/agent/discovery/swap-pairs?network=eclipse",
+    "https://www.bitpont.com/swap/eclipse/"
   ]);
-  for (const check of ["bitpont_getTool", "publicAccess: true", "scope: discovery:read", "readOnlyHint: true", "destructiveHint: false"]) {
-    assert.ok(text.includes(check));
+  for (const field of ["chainId", "isNative", "data.isPartial", "data.nextPage", "agent.swapPairBrowser"]) {
+    assert.ok(text.includes(field), field);
   }
 });
 
@@ -79,7 +81,7 @@ test("each network links to one public API read and its matching Bitpont page", 
     const prefix = "https://www.bitpont.com";
     if (name === "Eclipse") {
       assert.equal(chain, "solana:EAQLJCV2mh23BsK2P9oYpV5CHVLDNHTx");
-      assert.equal(api, "[ETH to HypUSDC](" + prefix + "/api/v1/agent/discovery/swap-integration?network=eclipse)");
+      assert.equal(api, "[Eclipse pairs](" + prefix + "/api/v1/agent/discovery/swap-pairs?network=eclipse)");
       assert.equal(site, "[Swap pair](" + prefix + "/swap/eclipse/eth/usdc/)");
     } else {
       assert.match(chain, /^evm:[1-9]\d*$/);

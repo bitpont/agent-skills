@@ -12,7 +12,7 @@ Start with [bridge discovery](https://raw.githubusercontent.com/bitpont/agent-sk
 | --- | --- | --- |
 | [Bridge tool discovery](skills/bitpont-bridge-discovery/SKILL.md) | [Bridge ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-bridge-discovery.zip) | Search and inspect the hosted quote schema. |
 | [Swap direction](skills/bitpont-swap-direction/SKILL.md) | [Pair ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-swap-direction.zip) | Read the [public pair directory](https://www.bitpont.com/api/v1/agent/discovery/swap-pairs?network=aptos). Compare both token IDs in each direction. |
-| [Token identity](plugins/bitpont-networks/skills/token-identity/SKILL.md) | [Token ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/token-identity.zip) | Check native balances, token contracts and decimals using an existing MCP connection or the public examples. |
+| [Token identity](plugins/bitpont-networks/skills/token-identity/SKILL.md) | [Token ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/token-identity.zip) | Check native balances, token contracts and decimals through the public API. No MCP server is installed. |
 | [Jupiter Lend vault](skills/bitpont-jupiter-vault/SKILL.md) | [Earn ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-jupiter-vault.zip) | Match collateral and debt mints to the [Solana vault](https://www.bitpont.com/earn/solana/borrow/jupiter/1/). |
 | [GMX open interest](skills/bitpont-gmx-interest/SKILL.md) | [Perps ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-gmx-interest.zip) | Compare exact long and short amounts from the [Arbitrum snapshot](https://www.bitpont.com/api/v1/read/gmx.markets). |
 | [Solana quote preview](skills/bitpont-solana-quote/SKILL.md) | [Quote ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-solana-quote.zip) | Includes a curl example. A live estimate sends the pair, amount and tolerance by POST. Check current [fees](https://www.bitpont.com/fees/) before relying on a saved example. |
@@ -46,11 +46,11 @@ These prompts return instructions. They cannot verify a payment, authorize a tra
 
 ## Check a token in Claude Code, Codex CLI, GitHub Copilot CLI or Qwen Code
 
-[Bitpont Networks](plugins/bitpont-networks/README.md) connects your client to the hosted MCP server and adds a token lookup skill. Try asking **“Which USDC entries on Arc use six decimals? Show the native balance separately and flag missing coverage.”**
+[Bitpont Networks](plugins/bitpont-networks/README.md) adds a token lookup skill that uses public GET requests without installing an MCP server. Try asking **“Which USDC entries on Arc use six decimals? Show the native balance separately and flag missing coverage.”**
 
 [Try the public Arc API](https://www.bitpont.com/api/v1/read/bridge.tokens?chainId=evm:5042&q=USDC) · [20 network examples](plugins/bitpont-networks/skills/token-identity/networks.md) · [Install for Antigravity, OpenClaw, Claude Code, Codex CLI, Copilot CLI or Qwen Code](plugins/bitpont-networks/README.md#install)
 
-In Claude Code 2.1.275 or later, use the following command inside Claude Code. If Bitpont MCP is already connected, use the [lookup instructions](plugins/bitpont-networks/skills/token-identity/SKILL.md) with that connection instead.
+In Claude Code 2.1.275 or later, use the following command inside Claude Code. [Review the lookup steps](plugins/bitpont-networks/skills/token-identity/SKILL.md) before installation.
 
 ```text
 /plugin install bitpont-networks --marketplace bitpont/agent-skills

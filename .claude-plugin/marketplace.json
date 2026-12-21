@@ -5,14 +5,14 @@
     "url": "https://www.bitpont.com/"
   },
   "metadata": {
-    "description": "Look up public onchain markets and token identities with Bitpont MCP."
+    "description": "Check token identifiers and decimals with public Bitpont data."
   },
   "plugins": [
     {
       "name": "bitpont-networks",
       "source": "./plugins/bitpont-networks",
-      "description": "Compare token addresses, native assets and decimal precision on a named network using Bitpont’s hosted MCP server.",
-      "homepage": "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/",
+      "description": "Compare token addresses, native assets and decimal precision on a named network with Bitpont’s public API.",
+      "homepage": "https://www.bitpont.com/developers/quickstart/",
       "category": "development"
     }
   ]
