@@ -12,11 +12,12 @@ Use this skill when the user asks for token metadata, such as “Why do the USDC
 
 1. Read [network examples](networks.md). Match the requested network by name and identifier. If the name is ambiguous or missing, ask for clarification. Use one network per request. A comparison can use one request per named network. Never sweep the list.
 2. Use the existing Bitpont connection at `https://www.bitpont.com/api/v1/mcp` over Streamable HTTP. If it is unavailable, give the [setup instructions](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) or the relevant public API link. Do not silently add another connection.
-3. Inspect the chosen tool with `bitpont_getTool` before using `bitpont_callTool`. Require the exact name, ID and method below, `publicAccess: true`, `scope: discovery:read`, `annotations.readOnlyHint: true` and `annotations.destructiveHint: false`. Stop on any mismatch. Leave approvals enabled. The dispatcher can invoke other tools.
+3. Keep approvals enabled. Use only the two exact tool names below. Inspect the connected server via `tools/list`, following `nextCursor` as needed. For a directly listed tool, verify its input schema, `annotations.readOnlyHint: true` and `annotations.destructiveHint: false`. Use the example as the `tools/call` params with only the requested public lookup values. Stop if the schema, name or flags do not match or the tool requires credentials.
+4. Only if the connection exposes the compact catalog instead, inspect the chosen tool with `bitpont_getTool` before using `bitpont_callTool`. Require the exact name, ID and method below, `publicAccess: true`, `scope: discovery:read`, and the same read-only and non-destructive flags. Pass the example object as the dispatcher input. Stop on any mismatch. Never switch modes to retry a refused or failed lookup.
 
 ### EVM bridge catalog
 
-Select `bitpont_read_bridge_tokens` (ID `bridge.tokens`, method `GET`). Pass only the selected Bitpont chain ID and the requested public token symbol or contract as `q`. For example, the dispatcher arguments for Arc USDC are
+Select `bitpont_read_bridge_tokens` (ID `bridge.tokens`, method `GET`). Pass only the selected Bitpont chain ID and the requested public token symbol or contract as `q`. For example, the lookup parameters for Arc USDC are
 
 ```json
 {"name":"bitpont_read_bridge_tokens","arguments":{"chainId":"evm:5042","q":"USDC"}}

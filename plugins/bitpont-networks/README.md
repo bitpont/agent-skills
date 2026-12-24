@@ -48,7 +48,7 @@ Check for the `token-identity` skill and a connected `bitpont` server at `https:
 
 ### After installation
 
-Start a new session and check that the plugin is enabled. Keep tool approval prompts on. The lookup sends the selected network and token search to Bitpont. The hosted server also exposes tools outside this skill through its dispatcher. Approve only the metadata requests described in the skill.
+Start a new session and check that the plugin is enabled. Keep tool approval prompts on. The lookup sends the selected network and token search to Bitpont. The standard catalog exposes tools directly. Compact connections use a dispatcher. Both offer operations outside this skill. Approve only the metadata requests described in the skill.
 
 ## Try a lookup
 
