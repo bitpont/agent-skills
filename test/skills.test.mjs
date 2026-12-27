@@ -66,9 +66,13 @@ test("single-file installs carry the full license and a path without helper scri
       assert.match(text, /existing MCP client/);
       assert.ok(text.includes("https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/"));
       assert.ok(text.includes("Streamable HTTP"));
-      assert.ok(text.includes("`https://www.bitpont.com/api/v1/mcp`"));
+      assert.ok(text.includes("`https://www.bitpont.com/api/v1/mcp?catalog=compact`"));
       assert.match(text, /Keep tool approvals enabled/);
       assert.match(text, /Never invoke the quote tool or `bitpont_callTool`/);
+    } else if (name === "bitpont-jupiter-vault") {
+      assert.ok(text.includes("https://www.bitpont.com/api/v1/mcp?catalog=compact"));
+      assert.ok(text.includes("outputSchema.properties.resource.const"));
+      assert.ok(text.includes('{"name":"bitpont_read_jupiter_lending_vaults","arguments":{}}'));
     } else if (name === "bitpont-gmx-interest") {
       assert.ok(text.includes("https://www.bitpont.com/api/v1/read/gmx.markets"));
       assert.ok(text.includes("BigInt(longInterest) - BigInt(shortInterest)"));
@@ -108,6 +112,18 @@ test("reject contradictory availability signals before comparing GMX rows", () =
   assert.equal(summarize(input).markets[0].longMinusShort, "1");
 });
 
+test("general setup uses the full hosted catalog and inspects a listed schema", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const intro = readme.split("\n## ")[0];
+  const full = "https://www.bitpont.com/api/v1/mcp?catalog=full";
+  assert.ok(intro.includes(full));
+  assert.deepEqual(readme.match(/^opencode mcp add .*$/gm), ["opencode mcp add bitpont --url '" + full + "'"]);
+  for (const term of ["tools/list", "nextCursor", "bitpont_bridgeQuote", "inputSchema.required"]) {
+    assert.ok(intro.includes(term), term);
+  }
+  assert.doesNotMatch(intro, /bitpont_(searchTools|getTool|callTool)/);
+});
+
 test("hosted finance prompt example uses an exact name and no private arguments", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   const section = readme.split("## Get finance guidance from hosted MCP\n")[1].split("\n## ")[0];
@@ -115,6 +131,7 @@ test("hosted finance prompt example uses an exact name and no private arguments"
   assert.deepEqual(example, {
     method: "prompts/get", params: { name: "bitpont_check_funding", arguments: {} }
   });
+  assert.ok(section.includes("https://www.bitpont.com/api/v1/mcp?catalog=full"));
   assert.match(section, /prompts\/list/);
   for (const name of ["check_funding", "payment_readiness", "compare_costs", "transaction_recovery"]) {
     assert.ok(section.includes("| `bitpont_" + name + "` |"));
@@ -170,10 +187,13 @@ for (const run of [inspect, read]) {
 const exact = "bitpont_bridgeQuote";
 const required = ["sourceChain", "from", "destinationChain", "to", "amount", "slippageBps"];
 
-function catalog({ names = ["bitpont_bridgeQuoteStatus", exact], patch = {}, wrongId = false } = {}) {
+function catalog({
+  names = ["bitpont_bridgeQuoteStatus", exact], patch = {}, wrongId = false,
+  listed = ["bitpont_searchTools", "bitpont_getTool", "bitpont_callTool"]
+} = {}) {
   const messages = [];
   const fetchImpl = async (url, opts) => {
-    assert.equal(url, "https://www.bitpont.com/api/v1/mcp");
+    assert.equal(url, "https://www.bitpont.com/api/v1/mcp?catalog=compact");
     assert.equal(opts.method, "POST");
     assert.equal(opts.redirect, "error");
     const message = JSON.parse(opts.body);
@@ -190,7 +210,7 @@ function catalog({ names = ["bitpont_bridgeQuoteStatus", exact], patch = {}, wro
       return new Response(null, { status: 202 });
     }
     if (method === "tools/list") {
-      return response({ tools: [{ name: "bitpont_searchTools" }, { name: "bitpont_getTool" }] });
+      return response({ tools: listed.map(name => ({ name })) });
     }
     assert.equal(method, "tools/call");
     if (params.name === "bitpont_searchTools") {
@@ -216,6 +236,12 @@ test("inspect the exact match, expose all fields and stop before a quote", async
     "initialize", "notifications/initialized", "tools/list", "tools/call", "tools/call"
   ]);
   assert.deepEqual(messages.slice(-2).map(m => m.params.name), ["bitpont_searchTools", "bitpont_getTool"]);
+});
+
+test("a direct catalog without helpers stops inspection before any tool call", async () => {
+  const { fetchImpl, messages } = catalog({ listed: [exact, "bitpont_swapNetworkQuote"] });
+  await assert.rejects(inspect(fetchImpl), /compact catalog/);
+  assert.deepEqual(messages.map(m => m.method), ["initialize", "notifications/initialized", "tools/list"]);
 });
 
 test("stop discovery on a partial catalog even when the expected tools are present", async () => {

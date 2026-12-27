@@ -8,9 +8,9 @@ license: Bitpont public integration materials license
 
 Use Bitpont’s hosted vault catalog for current lookups. Treat a supplied snapshot as historical evidence only. Choose one live method once. Never send a wallet address or a requested amount.
 
-- With an [existing MCP client](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/), use Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled. Inspect `bitpont_getTool` with `{"name":"bitpont_read_jupiter_lending_vaults"}`. Proceed only for that exact name and resource `jupiter-lending.vaults` with method `GET`, scope `discovery:read`, public access, a read-only hint and a false destructive hint. Approve only `bitpont_callTool` with `{"name":"bitpont_read_jupiter_lending_vaults","arguments":{}}`. The dispatcher also supports other actions.
+- With an [existing MCP client](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/), use the compact connection at `https://www.bitpont.com/api/v1/mcp?catalog=compact` over Streamable HTTP. If you have the full catalog, use the public GET below instead of adding another server. Keep tool approvals enabled. On compact, call `bitpont_getTool` with `{"name":"bitpont_read_jupiter_lending_vaults"}`. Proceed only for that exact name and `outputSchema.properties.resource.const` equal to `jupiter-lending.vaults` with method `GET`, scope `discovery:read`, public access, a read-only hint and a false destructive hint. Approve only `bitpont_callTool` with `{"name":"bitpont_read_jupiter_lending_vaults","arguments":{}}`. The dispatcher also supports other actions.
 - With Node.js 24.2+ and the local helper available, run `node scripts/check.mjs --live` from this skill’s directory. It makes one [public GET](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults).
-- Without either tool, inspect the public GET response directly. Do not retry on errors. Respect any rate-limit delay.
+- Without the helper, inspect the public GET response directly. Do not retry on errors. Respect any rate-limit delay.
 
 For direct GETs, require HTTP 200. Reject 206 Partial Content even if the body contains valid JSON.
 

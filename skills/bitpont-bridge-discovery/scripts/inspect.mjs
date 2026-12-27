@@ -1,5 +1,5 @@
 // Minimal client for Bitpont's compact, JSON-response catalog.
-const endpoint = "https://www.bitpont.com/api/v1/mcp";
+const endpoint = "https://www.bitpont.com/api/v1/mcp?catalog=compact";
 const target = "bitpont_bridgeQuote";
 const version = "2025-11-25";
 
@@ -41,7 +41,7 @@ export async function inspect(fetchImpl = fetch) {
   const list = await send("tools/list", {});
   if (!["bitpont_searchTools", "bitpont_getTool"].every(name =>
     Array.isArray(list.tools) && list.tools.some(t => t.name === name))) {
-    throw new Error("Expected Bitpont's default compact catalog");
+    throw new Error("Expected Bitpont's compact catalog");
   }
   const hits = await send("tools/call", {
     name: "bitpont_searchTools", arguments: { query: "bridgeQuote" }

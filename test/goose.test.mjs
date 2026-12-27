@@ -9,7 +9,7 @@ test("goose recipe exposes one Bitpont metadata lookup with no credentials or lo
   assert.deepEqual(recipe.extensions, [{
     type: "streamable_http",
     name: "bitpont",
-    uri: "https://www.bitpont.com/api/v1/mcp",
+    uri: "https://www.bitpont.com/api/v1/mcp?catalog=compact",
     timeout: 30,
     available_tools: ["bitpont_getTool"]
   }]);

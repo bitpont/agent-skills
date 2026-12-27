@@ -3,7 +3,7 @@
   "name": "bitpont-networks",
   "displayName": "Bitpont Networks",
   "version": "1.0.0",
-  "description": "Check token addresses and decimals on a named network with Bitpont MCP. Separate native balances from contracts and flag missing coverage.",
+  "description": "Check token addresses and decimals on a named network with Bitpont’s public API. Separate native balances from contracts and flag missing coverage.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Check USDC on Mantle. Which result matches exactly? Flag partial coverage and show the Bitpont network page.",
@@ -14,12 +14,12 @@
     "name": "Bitpont",
     "url": "https://www.bitpont.com/"
   },
-  "homepage": "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/",
+  "homepage": "https://www.bitpont.com/developers/quickstart/",
   "repository": "https://github.com/bitpont/agent-skills",
   "keywords": [
     "bitpont",
     "token",
     "network",
-    "mcp"
+    "discovery"
   ]
 }

@@ -1,8 +1,10 @@
 # Bitpont agent skills and plugins
 
-[Connect to hosted Bitpont MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) to check a swap estimate, read GMX markets or inspect bridge tools. Choose **Streamable HTTP** and enter `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled.
+For general use, [connect to hosted Bitpont MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) over **Streamable HTTP** at `https://www.bitpont.com/api/v1/mcp?catalog=full`. This selects the full catalog of 1,253 named tools. Keep approvals enabled. Listing a tool does not authorize its use.
 
-[Run a public lookup](https://www.bitpont.com/help/ai-agents/#agent-try) or [compare SOL to USDC on Bitpont](https://www.bitpont.com/swap/sol/usdc/) without installing a plugin. If your client already has a Bitpont connection, reuse it.
+Try asking **“Inspect the required fields for `bitpont_bridgeQuote` without requesting a quote.”** After initialization, call `tools/list`. Pass each `nextCursor` back as `cursor` until you find the exact name or run out of pages. Read `inputSchema.required` from that entry and stop. If your client truncates the list, report the gap.
+
+[Run a public lookup](https://www.bitpont.com/help/ai-agents/#agent-try) or [compare SOL to USDC on Bitpont](https://www.bitpont.com/swap/sol/usdc/) without installing a plugin. Reuse an existing compatible connection. Check its URL before adding another server.
 
 ## Download one skill
 
@@ -12,7 +14,7 @@ Start with [bridge discovery](https://raw.githubusercontent.com/bitpont/agent-sk
 | --- | --- | --- |
 | [Bridge tool discovery](skills/bitpont-bridge-discovery/SKILL.md) | [Bridge ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-bridge-discovery.zip) | Search and inspect the hosted quote schema. |
 | [Swap direction](skills/bitpont-swap-direction/SKILL.md) | [Pair ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-swap-direction.zip) | Read the [public pair directory](https://www.bitpont.com/api/v1/agent/discovery/swap-pairs?network=aptos). Compare both token IDs in each direction. |
-| [Token identity](plugins/bitpont-networks/skills/token-identity/SKILL.md) | [Token ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/token-identity.zip) | Check native balances, token contracts and decimals using an existing MCP connection or the public examples. |
+| [Token identity](plugins/bitpont-networks/skills/token-identity/SKILL.md) | [Token ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/token-identity.zip) | Check native balances, token contracts and decimals through the public API. No MCP server is installed. |
 | [Jupiter Lend vault](skills/bitpont-jupiter-vault/SKILL.md) | [Earn ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-jupiter-vault.zip) | Match collateral and debt mints to the [Solana vault](https://www.bitpont.com/earn/solana/borrow/jupiter/1/). |
 | [GMX open interest](skills/bitpont-gmx-interest/SKILL.md) | [Perps ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-gmx-interest.zip) | Compare exact long and short amounts from the [Arbitrum snapshot](https://www.bitpont.com/api/v1/read/gmx.markets). |
 | [Solana quote preview](skills/bitpont-solana-quote/SKILL.md) | [Quote ZIP](https://raw.githubusercontent.com/bitpont/agent-skills/main/downloads/bitpont-solana-quote.zip) | Includes a curl example. A live estimate sends the pair, amount and tolerance by POST. Check current [fees](https://www.bitpont.com/fees/) before relying on a saved example. |
@@ -23,13 +25,13 @@ Review the files before installing. Use just one copy per skill. A client may se
 - **[Codex](https://developers.openai.com/codex/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) and [Cursor or Grok Build Agents Window](https://docs.grok.com/build/agents-window/skills)** can read the extracted project folder under `.agents/skills/`. For Grok Build terminal use `.grok/skills/`. Check for a path like `.agents/skills/bitpont-swap-direction/SKILL.md`.
 - **[ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)** offers skill uploads on eligible accounts. Check your workspace's file support and review requirements. Use the [ChatGPT guide](https://www.bitpont.com/ai/chatgpt/) for the connection itself.
 
-[Download client settings](https://raw.githubusercontent.com/bitpont/integrations/b518ebcc1a94f710f051a5c7ddef3742e95eb21d/examples/agent-connections/Bitpont-Agent-Connections.zip) · [All 13 API products](https://github.com/bitpont/integrations/tree/main/examples/agent-connections#product-guides) · [SDK and agent starter kit](https://www.bitpont.com/developers/sdk/)
+[Choose client settings](https://github.com/bitpont/integrations/tree/main/examples/agent-connections) · [All 13 API products](https://github.com/bitpont/integrations/tree/main/examples/agent-connections#product-guides) · [SDK and agent starter kit](https://www.bitpont.com/developers/sdk/)
 
-Six templates select only search and schema inspection. The Cursor, Claude Code and Grok Build templates require separate permission checks. For skills that need market data, use the public GET where available. If you choose MCP dispatch, review the exact operation and arguments every time. Never allow the general dispatcher unattended.
+The full catalog lists tools directly. Check permissions separately for Cursor, Claude Code and Grok Build. The [bridge helper](skills/bitpont-bridge-discovery/SKILL.md) and goose recipe use `https://www.bitpont.com/api/v1/mcp?catalog=compact` for `bitpont_searchTools` or `bitpont_getTool`. Compact also exposes `bitpont_callTool`, a dispatcher that can perform other operations. Restrict access to the required tools. Review the exact operation and arguments every time and never allow unattended dispatch. For public market data, prefer the direct GET when available.
 
 ## Get finance guidance from hosted MCP
 
-[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/#hosted-finance) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp` without a product filter. After initialization, use `prompts/list`. Choose an exact name and call `prompts/get` with empty arguments for field guidance.
+[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/#hosted-finance) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp?catalog=full` without a product filter. After initialization, use `prompts/list`. Choose an exact name and call `prompts/get` with empty arguments for field guidance.
 
 ```json
 {"method":"prompts/get","params":{"name":"bitpont_check_funding","arguments":{}}}
@@ -46,11 +48,11 @@ These prompts return instructions. They cannot verify a payment, authorize a tra
 
 ## Check a token in Claude Code, Codex CLI, GitHub Copilot CLI or Qwen Code
 
-[Bitpont Networks](plugins/bitpont-networks/README.md) connects your client to the hosted MCP server and adds a token lookup skill. Try asking **“Which USDC entries on Arc use six decimals? Show the native balance separately and flag missing coverage.”**
+[Bitpont Networks](plugins/bitpont-networks/README.md) adds a token lookup skill that uses public GET requests without installing an MCP server. Try asking **“Which USDC entries on Arc use six decimals? Show the native balance separately and flag missing coverage.”**
 
 [Try the public Arc API](https://www.bitpont.com/api/v1/read/bridge.tokens?chainId=evm:5042&q=USDC) · [20 network examples](plugins/bitpont-networks/skills/token-identity/networks.md) · [Install for Antigravity, OpenClaw, Claude Code, Codex CLI, Copilot CLI or Qwen Code](plugins/bitpont-networks/README.md#install)
 
-In Claude Code 2.1.275 or later, use the following command inside Claude Code. If Bitpont MCP is already connected, use the [lookup instructions](plugins/bitpont-networks/skills/token-identity/SKILL.md) with that connection instead.
+In Claude Code 2.1.275 or later, use the following command inside Claude Code. [Review the lookup steps](plugins/bitpont-networks/skills/token-identity/SKILL.md) before installation.
 
 ```text
 /plugin install bitpont-networks --marketplace bitpont/agent-skills
@@ -96,7 +98,7 @@ These five skills use Bitpont’s hosted services for current data. No wallet, a
 
 [View the GMX API response](https://www.bitpont.com/api/v1/read/gmx.markets) · [Search bridge tools in your browser](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/#field-example)
 
-**Check the Jupiter vault on Bitpont.com.** Find vault `1` in the [Jupiter Lend API response](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults) and match the vault address, SOL collateral and USDC debt with the [borrow market](https://www.bitpont.com/earn/solana/borrow/jupiter/1/). In hosted MCP, inspect `bitpont_read_jupiter_lending_vaults` first. The public read needs no wallet. [Browse other Solana Earn products](https://www.bitpont.com/earn/solana/) separately.
+**Check the Jupiter vault on Bitpont.com.** Find vault `1` in the [Jupiter Lend API response](https://www.bitpont.com/api/v1/read/jupiter-lending.vaults) and match the vault address, SOL collateral and USDC debt with the [borrow market](https://www.bitpont.com/earn/solana/borrow/jupiter/1/). If using compact MCP, inspect `bitpont_read_jupiter_lending_vaults` first. The public read needs no wallet. [Browse other Solana Earn products](https://www.bitpont.com/earn/solana/) separately.
 
 ## Add a skill
 
@@ -107,14 +109,14 @@ npx skills@1.11.0 add bitpont/agent-skills --list
 npx skills@1.11.0 add bitpont/agent-skills --skill bitpont-jupiter-vault --agent opencode --project
 ```
 
-Start with the hosted Bitpont MCP server. Run `opencode mcp list` first. If Bitpont is absent and you want to add it to your user configuration, OpenCode 1.19.6 supports the following commands.
+The vault skill can use its public GET without MCP. For general MCP access, run `opencode mcp list` first. If Bitpont is absent and you want to add it to your user configuration, OpenCode 1.19.6 supports the following commands.
 
 ```sh
-opencode mcp add bitpont --url https://www.bitpont.com/api/v1/mcp
+opencode mcp add bitpont --url 'https://www.bitpont.com/api/v1/mcp?catalog=full'
 opencode mcp list
 ```
 
-Check for one connected Bitpont server. Keep tool approvals on and follow the [vault skill’s read-only instructions](skills/bitpont-jupiter-vault/SKILL.md). No credentials are required for this lookup. Stop if asked to sign in or approve a different operation.
+Check for one connected Bitpont server. Keep tool approvals on and try the bridge schema inspection above. The [vault check](skills/bitpont-jupiter-vault/SKILL.md) can read the public GET independently of this connection. No credentials are required. Stop if asked to sign in or approve a different operation.
 
 For a manual install, copy the entire directory, including any `scripts` folder, to your client's skill directory. Keep the folder name unchanged. Reload the client's skills and try the corresponding prompt above.
 
