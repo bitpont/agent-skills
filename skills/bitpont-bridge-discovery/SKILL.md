@@ -6,15 +6,15 @@ license: Bitpont public integration materials license
 
 # Inspect the bridge quote contract
 
-For a default catalog summary, if `scripts/inspect.mjs` is present and Node.js 24.2 or newer is available, run `node scripts/inspect.mjs --live` from this skill directory to inspect the hosted default catalog. Report the helper result, flag any scope other than `quotes:read` and stop after inspection.
+For a metadata summary without a specified connection, use the local helper if `scripts/inspect.mjs` is present and Node.js 24.2 or newer is available. Run `node scripts/inspect.mjs --live` from this skill directory to inspect the compact catalog. Report the helper result, flag any scope other than `quotes:read` and stop after inspection.
 
 If the helper or runtime is missing, or the user requests a specific connection or the full schema, use an existing MCP client. Use the connection the user selected. If no compatible connection is available, share the [Bitpont setup guide](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) and stop. Never download a replacement script.
 
-For manual setup, choose **Streamable HTTP** and enter `https://www.bitpont.com/api/v1/mcp`. Keep tool approvals enabled. This inspection needs no API key or wallet.
+For manual setup with search and access metadata, choose **Streamable HTTP** at `https://www.bitpont.com/api/v1/mcp?catalog=compact`. Keep tool approvals enabled. This inspection needs no API key or wallet.
 
-1. On the [default MCP connection](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/), initialize and call `tools/list`. Look for `bitpont_searchTools` and `bitpont_getTool`. A focused or full catalog can differ. If it lists `bitpont_bridgeQuote` directly, read that entry's schema and state which metadata is absent.
-2. In the default catalog call `bitpont_searchTools` with `{"query":"bridgeQuote"}`. Inspect the names in `structuredContent.tools`. Require an exact `bitpont_bridgeQuote` match before calling `bitpont_getTool` with `{"name":"bitpont_bridgeQuote"}`. Stop on a missing match or failed tool result.
-3. Report the exact name, `scope`, `publicAccess` and `inputSchema.required`. Flag a scope differing from `quotes:read`. Explain that `oneOf` variants may impose more restrictions, including chain-specific amounts. Use the actual schema before describing individual variants.
+1. Initialize and call `tools/list`. In a full or focused catalog, follow `nextCursor` as `cursor` to find the exact `bitpont_bridgeQuote` entry. If listed directly, read its schema, note any missing access metadata and go to step 3. Otherwise, require both `bitpont_searchTools` and `bitpont_getTool` before proceeding. Stop if either is missing.
+2. With both helpers listed, call `bitpont_searchTools` with `{"query":"bridgeQuote"}`. Inspect the names in `structuredContent.tools`. Require an exact `bitpont_bridgeQuote` match before calling `bitpont_getTool` with `{"name":"bitpont_bridgeQuote"}`. Stop on a missing match or failed tool result.
+3. Report the exact name, `inputSchema.required` and any explicit `scope` and `publicAccess` values. Flag a scope differing from `quotes:read`. Explain that `oneOf` variants may impose more restrictions, including chain-specific amounts. Use the actual schema before describing individual variants.
 4. Stop after inspection. Public access says nothing about a specific route or wallet authorization. Never invoke the quote tool or `bitpont_callTool` for this task.
 
 The helper expects JSON responses from Bitpont's compact catalog. If the transport changes, report the limitation or switch to a compatible MCP client. On rate limiting, report the delay and stop.

@@ -58,8 +58,10 @@ both identifiers in the opposite order. If either search is incomplete,
 say which direction remains unverified.
 
 For a separate [MCP schema check](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/),
-use only `bitpont_getTool` on the existing hosted connection to inspect
-`bitpont_swapPairBrowser`. Do not call `bitpont_callTool`. No schema or
+inspect the exact `bitpont_swapPairBrowser` entry in `tools/list` on an
+existing full connection. In compact mode, use only `bitpont_getTool`
+with `{"name":"bitpont_swapPairBrowser"}`. If unavailable, report the gap.
+Do not call `bitpont_callTool`. No schema or
 market listing proves price, liquidity or current fees. Stop before quotes,
 wallet access or execution.
 
